@@ -32,7 +32,7 @@
   };
 
   editors = {
-    zed.enable = false;
+    zed.enable = true;
     neovim.enable = true;
   };
 

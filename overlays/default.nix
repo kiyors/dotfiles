@@ -29,6 +29,12 @@
       doCheck = if final.stdenv.hostPlatform.isDarwin then false else (oldAttrs.doCheck or true);
     });
 
+    # Fix sheldon build failure: cargo-setup-hook sets LIBGIT2_NO_VENDOR=1,
+    # requiring libgit2 in buildInputs for pkg-config to probe it.
+    sheldon = prev.sheldon.overrideAttrs (oldAttrs: {
+      buildInputs = (oldAttrs.buildInputs or [ ]) ++ [ final.libgit2 ];
+    });
+
     # Fix go-mockery checkPhase failure (incompatible export data format with newer Go)
     go-mockery = prev.go-mockery.overrideAttrs (_: {
       doCheck = false;

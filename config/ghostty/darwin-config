@@ -7,7 +7,7 @@ confirm-close-surface = false
 quit-after-last-window-closed = false
 vt-kam-allowed = false
 shell-integration = detect
-shell-integration-features = cursor,no-sudo
+shell-integration-features = cursor,no-sudo,ssh-env,ssh-terminfo
 osc-color-report-format = 16-bit
 term = xterm-ghostty
 

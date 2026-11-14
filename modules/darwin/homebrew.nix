@@ -32,6 +32,9 @@
           enableRosetta = true;
           autoMigrate = false;
           mutableTaps = false;
+          extraEnv = {
+            HOMEBREW_VERSION = config.nix-homebrew.package.version;
+          };
           taps = {
             "homebrew/homebrew-core" = inputs.homebrew-core;
             "homebrew/homebrew-cask" = inputs.homebrew-cask;
@@ -41,6 +44,7 @@
             "augani/homebrew-dory" = inputs.homebrew-augani;
             "abue-ammar/homebrew-tinycast" = inputs.homebrew-tinycast;
             "crmne/homebrew-tap" = inputs.homebrew-crmne;
+            "anomalyco/homebrew-tap" = inputs.homebrew-anomalyco;
           };
         };
 
@@ -112,7 +116,7 @@
 
           # Trust non-official taps for casks
           if [ -x /opt/homebrew/bin/brew ]; then
-            sudo -u gaurav /opt/homebrew/bin/brew trust abue-ammar/tinycast augani/dory crmne/tap 2>/dev/null || true
+            sudo -u gaurav /opt/homebrew/bin/brew trust abue-ammar/tinycast anomalyco/tap arthur-ficial/tap augani/dory crmne/tap mhaeuser/mhaeuser netbirdio/tap 2>/dev/null || true
           fi
         '';
 
@@ -135,19 +139,21 @@
             # "raycast"
             "chatgpt"
             "vorssaint"
-            # "t3-code"
+            "t3-code"
             "spotify"
             # "crmne/tap/spotifast"
             "wispr-flow"
+            # "anomalyco/tap/hex"
             # "orbstack"
             # "robbietilton-compositor"
             "obsidian"
             # "gcloud-cli"
-            # "antigravity"
+            "antigravity"
             # "antigravity-ide"
             "antigravity-cli"
-            # "codex"
-            # "claude-code"
+            "google-gemini"
+            "codex"
+            "claude-code"
             # "google-drive"
             # "epic-games"
             "google-chrome"
