@@ -18,6 +18,7 @@
 
 mod cleanup;
 mod cli;
+mod clutter;
 mod cmd;
 mod deep;
 mod doctor;
@@ -43,6 +44,10 @@ fn main() -> ExitCode {
         Commands::SystemCleanup(args) => cleanup::run(args),
         Commands::CleanTmp(args) => {
             tmp::clean(args.dry_run, args.quiet, args.min_age);
+            true
+        }
+        Commands::CleanClutter(args) => {
+            clutter::clean_with_roots(args.dry_run, args.quiet, &args.paths);
             true
         }
         Commands::Doctor(args) => doctor::run(args),

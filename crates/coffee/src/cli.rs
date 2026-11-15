@@ -25,6 +25,10 @@ pub enum Commands {
     /// Clean stale temporary build and scratch files from /tmp
     CleanTmp(PassiveArgs),
 
+    /// Clean loose project build clutter (`*.tsbuildinfo`, `*.pyc`, `.DS_Store`, stale logs, result symlinks)
+    #[command(name = "clean-clutter", visible_alias = "clean-files")]
+    CleanClutter(ClutterArgs),
+
     /// Report on the health of this machine's maintenance tooling
     Doctor(DoctorArgs),
 
@@ -174,6 +178,10 @@ pub struct CleanupArgs {
     #[arg(long, default_value_t = false)]
     pub clean_gcroots: bool,
 
+    /// Also clean loose project build clutter (`*.tsbuildinfo`, `*.pyc`, `.DS_Store`, stale logs, result symlinks)
+    #[arg(long, default_value_t = false, visible_alias = "clean-files")]
+    pub clean_clutter: bool,
+
     /// Deduplicate the Nix store after garbage collection (runs sudo nix-store --optimise)
     #[arg(long, default_value_t = false)]
     pub optimise: bool,
@@ -241,6 +249,10 @@ impl CleanupArgs {
         self.all || self.clean_gcroots
     }
 
+    pub fn clean_clutter(&self) -> bool {
+        self.all || self.deep || self.clean_clutter
+    }
+
     pub fn effective_keep_generations(&self) -> u32 {
         // Never 0. `nh clean --keep 0` deletes every generation of every
         // profile, including the ones the `default` and `system` profile
@@ -272,6 +284,21 @@ pub struct PassiveArgs {
     /// Only remove entries older than this many seconds (0 disables the guard)
     #[arg(long, default_value_t = crate::tmp::DEFAULT_MIN_AGE)]
     pub min_age: u64,
+}
+
+#[derive(Debug, Args)]
+pub struct ClutterArgs {
+    /// Preview cleanup without changing anything
+    #[arg(long, default_value_t = false)]
+    pub dry_run: bool,
+
+    /// Suppress routine progress output
+    #[arg(short, long, default_value_t = false)]
+    pub quiet: bool,
+
+    /// Project roots to scan (defaults to `~/.config/mole/purge_paths` or standard dev folders)
+    #[arg(short, long)]
+    pub paths: Vec<std::path::PathBuf>,
 }
 
 #[derive(Debug, Args)]

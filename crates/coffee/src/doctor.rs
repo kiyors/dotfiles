@@ -455,6 +455,49 @@ fn check_mole(report: &mut Report) {
             "not configured — `mo purge` uses its default scan roots",
         ),
     }
+
+    // Check if Mole has our cleanup patches applied
+    let clean_dir = tool::which("mo")
+        .and_then(|mo_bin| std::fs::canonicalize(mo_bin).ok())
+        .and_then(|resolved| {
+            resolved
+                .parent()
+                .and_then(|p| p.parent())
+                .map(|p| p.join("libexec/lib/clean"))
+        });
+
+    if let Some(clean_dir) = clean_dir {
+        let project_sh = clean_dir.join("project.sh");
+        let purge_shared_sh = clean_dir.join("purge_shared.sh");
+
+        let project_patched = std::fs::read_to_string(&project_sh)
+            .is_ok_and(|c| c.contains("Search for lockfile in project or ancestor directories"));
+        let targets_patched = std::fs::read_to_string(&purge_shared_sh)
+            .is_ok_and(|c| c.contains("cmake-build-debug"));
+
+        if project_patched && targets_patched {
+            report.push(
+                Section::Mole,
+                "project purge patch",
+                Status::Ok,
+                "fully patched (pnpm, monorepo & expanded language targets active)",
+            );
+        } else if project_patched {
+            report.push(
+                Section::Mole,
+                "project purge patch",
+                Status::Warn,
+                "partially patched — run ./scripts/patch-mole.sh for expanded targets",
+            );
+        } else {
+            report.push(
+                Section::Mole,
+                "project purge patch",
+                Status::Warn,
+                "unpatched — run ./scripts/patch-mole.sh to fix pnpm/monorepos and enable all language targets",
+            );
+        }
+    }
 }
 
 /// Produce and print the report. Returns true when nothing warned or failed.

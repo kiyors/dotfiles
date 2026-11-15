@@ -30,6 +30,14 @@ pub fn dev_caches() -> Vec<DevCache> {
         (".gradle/daemon", "gradle"),
         ("Library/Developer/Xcode/DerivedData", "xcodebuild"),
         ("Library/Developer/CoreSimulator/Caches", "CoreSimulator"),
+        (".npm/_npx", "npx"),
+        (".cache/pnpm/dlx", "pnpm"),
+        (".cache/opencode", "opencode"),
+        (".local/share/opencode/tool-output", "opencode"),
+        (".codex/.tmp", "codex"),
+        (".claude/shell-snapshots", "claude"),
+        (".t3/caches", "t3"),
+        (".t3/scratch", "t3"),
     ];
 
     entries
@@ -159,7 +167,7 @@ mod tests {
         let caches = dev_caches();
         // Without HOME the list is empty rather than relative to the CWD.
         if std::env::var("HOME").is_ok() {
-            assert_eq!(caches.len(), 4);
+            assert_eq!(caches.len(), 12);
             for cache in &caches {
                 assert!(
                     cache.path.is_absolute(),

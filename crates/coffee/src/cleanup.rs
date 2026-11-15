@@ -5,6 +5,7 @@
 //! produce a live destructive command, and that is asserted directly.
 
 use crate::cli::CleanupArgs;
+use crate::clutter;
 use crate::cmd::Launch;
 use crate::deep;
 use crate::log::Mode as Launcher;
@@ -111,6 +112,8 @@ struct CleanupStats {
     /// Bytes freed by `coffee` itself, measured before each deletion.
     direct_bytes: u64,
     tmp_items: usize,
+    clutter_items: usize,
+    clutter_bytes: u64,
     dev_cache_bytes: u64,
     /// Free space across all writable volumes when the run started.
     free_before: u64,
@@ -145,10 +148,17 @@ fn print_stats(args: &CleanupArgs, stats: &CleanupStats, out: &Printer) {
 
     let mut rows: Vec<Vec<String>> = Vec::new();
 
-    if stats.tmp_items > 0 || stats.direct_bytes > 0 {
+    if stats.tmp_items > 0 {
         rows.push(vec![
             format!("/tmp clutter ({} item(s))", stats.tmp_items),
-            ui::human_bytes(stats.direct_bytes),
+            ui::human_bytes(stats.direct_bytes.saturating_sub(stats.clutter_bytes)),
+        ]);
+    }
+
+    if stats.clutter_items > 0 {
+        rows.push(vec![
+            format!("Project clutter ({} item(s))", stats.clutter_items),
+            ui::human_bytes(stats.clutter_bytes),
         ]);
     }
 
@@ -314,6 +324,14 @@ pub fn run(args: &CleanupArgs) -> bool {
         stats.direct_bytes += tmp_stats.bytes;
     }
 
+    if (args.deep() || args.clean_clutter()) && succeeded {
+        out.rule();
+        let clutter_stats = clutter::clean_with_roots(args.dry_run, args.quiet, &[]);
+        stats.clutter_items = clutter_stats.accounted();
+        stats.clutter_bytes = clutter_stats.bytes;
+        stats.direct_bytes += clutter_stats.bytes;
+    }
+
     if args.all {
         out.warn(
             "`--all` removed every old Nix generation (only the current \
@@ -366,6 +384,7 @@ mod tests {
             collect_garbage: false,
             clean_tmp: false,
             clean_gcroots: false,
+            clean_clutter: false,
             optimise: false,
             dry_run: false,
             quiet: false,
@@ -572,6 +591,7 @@ mod tests {
             dev_cache_bytes: 0,
             free_before: 10_000,
             free_after: 9_000,
+            ..Default::default()
         };
         assert_eq!(stats.freed(), 0);
     }
@@ -584,6 +604,7 @@ mod tests {
             dev_cache_bytes: 0,
             free_before: 1_000,
             free_after: 4_500,
+            ..Default::default()
         };
         assert_eq!(stats.freed(), 3_500);
     }
