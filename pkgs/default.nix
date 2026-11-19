@@ -9,7 +9,6 @@
   coffee = pkgs.callPackage ./coffee.nix { };
   gitprompt = pkgs.callPackage ./gitprompt.nix { };
   recordly = pkgs.callPackage ./recordly.nix { };
-  kache = pkgs.callPackage ./kache.nix { };
   zuse = pkgs.callPackage ./zuse.nix { };
   # tinycast = pkgs.callPackage ./tinycast.nix { };
 }

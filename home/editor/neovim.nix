@@ -46,14 +46,10 @@ myLib.mkHomeModule {
         gopls
         gofumpt
         stylua
-        rustfmt
         harper
         gnumake
         go
         gcc
-        cargo
-        rustc
-        rustup
         ripgrep
         wordnet
         imagemagick

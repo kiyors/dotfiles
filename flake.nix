@@ -102,8 +102,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
-    kache = {
-      url = "github:kunobi-ninja/kache";
+    crucible = {
+      url = "github:kiyors/crucible";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

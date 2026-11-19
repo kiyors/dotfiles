@@ -19,11 +19,14 @@ let
   # build, so the toolchain has to stay on PATH for as long as the config
   # lives. The package wrapper only covers the process it starts, not the
   # shell you run `amane compile` from.
-  buildRequirements = with pkgs; [
-    cargo
-    rustc
-    pkg-config
-  ];
+  # With lang.rust on, its toolchain is already on PATH; a second cargo and
+  # rustc in home.packages would collide with it.
+  buildRequirements =
+    lib.optionals (!config.lang.rust.enable) [
+      pkgs.cargo
+      pkgs.rustc
+    ]
+    ++ [ pkgs.pkg-config ];
 
   # Hard requirements. Without these the shell renders but misbehaves:
   # `magick` drives floating-widget placement analysis, `curl` fetches

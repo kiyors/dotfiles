@@ -1,95 +1,70 @@
 {
   myLib,
   config,
+  inputs,
   pkgs,
   lib,
   ...
 }:
 let
-  homeDir = config.home.homeDirectory;
-  cargoHome = "${homeDir}/.cargo";
-  kacheDir = "${homeDir}/.cache/kache";
+  inherit (inputs) crucible;
+  inherit (pkgs.stdenv.hostPlatform) system;
   cargo-plugins = with pkgs; [
-    cargo-sweep # Cleanup build artifacts
     cargo-edit # cargo add/rm/upgrade
-    cargo-machete # find unused deps
+    cargo-shear # find unused deps, workspace-aware
     cargo-expand # macro expansion
     cargo-deny # dependency linter
+    cargo-nextest # test runner
+    cargo-vet # supply-chain audits
     bacon # background checker
     cargo-generate # cargo, make me a project
-    kache # shared compilation cache
   ];
 in
 myLib.mkHomeModule {
   globalConfig = config;
   name = "lang.rust";
   description = "Rust development environment";
+  imports = [ inputs.crucible.homeManagerModules.default ];
   config = {
-    home = {
-      packages =
-        with pkgs;
-        [
-          # Core Toolchain
-          rustc
-          cargo
-          clippy
-          rustfmt
-          rust-analyzer
-
-          # System dependencies often needed for building crates
-          pkg-config
-          wasm-pack
-          openssl
-          cargo-shear
-          cargo-vet
-
-          rustlings
-        ]
-        ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ pkgs.libiconv ]
-        ++ cargo-plugins;
-
-      sessionVariables = {
-        CARGO_HOME = cargoHome;
-        RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
-        RUSTC_WRAPPER = "${pkgs.kache}/bin/kache";
-        KACHE_DIR = kacheDir;
-        KACHE_MAX_SIZE = "20GiB";
-        KACHE_GC_MAX_AGE_HOURS = "168";
-        KACHE_INPUT_PREDICTIONS = "true";
-        KACHE_EXPLAIN_MISS = "true";
-        CARGO_INCREMENTAL = "0";
+    # Stable Rust from crucible, with huacnlee/cargo in place of stock cargo:
+    # every project and worktree shares one build directory under
+    # ~/.cargo/targets that the fork keeps under the `gc` limits below, so
+    # there is no `target` to clean and no compiler cache to run beside it.
+    # Projects with a rust-toolchain.toml get their own toolchain from their
+    # dev shell.
+    programs.crucible.rust = {
+      enable = true;
+      package = crucible.lib.${system}.rust.toolchain {
+        # wasm-pack needs the wasm32 standard library next to the host one.
+        targets = [ "wasm32-unknown-unknown" ];
       };
 
-      sessionPath = [ "${cargoHome}/bin" ];
+      # C libraries a crate links against (openssl, libiconv) belong in the
+      # project's dev shell: installed here they never reach pkg-config or
+      # the linker, because nothing points PKG_CONFIG_PATH at the profile.
+      extraPackages =
+        with pkgs;
+        [
+          pkg-config
+          wasm-pack
+          rustlings
+        ]
+        ++ cargo-plugins;
 
-      file.".cargo/config.toml".source = (pkgs.formats.toml { }).generate "cargo-config" {
-        install.root = cargoHome;
+      # The fork's defaults allow 50 GiB of shared dependencies plus 50 GiB of
+      # project builds, which is too much for a laptop disk.
+      gc = {
+        max-size = "auto";
+        shared-max-size = "25 GiB";
+        projects-max-size = "25 GiB";
+      };
+
+      settings = {
         net.git-fetch-with-cli = true;
         target = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           "aarch64-apple-darwin".linker = "clang";
         };
       };
-
-      file.".config/kache/config.toml".source = (pkgs.formats.toml { }).generate "kache-config" {
-        cache = {
-          cache_executables = true;
-          local_max_size = "20GiB";
-          gc_max_age_hours = 168;
-          input_predictions = true;
-          explain_miss = true;
-          adaptive_incremental = true;
-          scheduler = true;
-          compression_level = 3;
-          auto_gc = true;
-          build_script_cache = true;
-          clean_incremental = true;
-        };
-      };
-
-      activation.initRust = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        $DRY_RUN_CMD mkdir -p ${cargoHome}/bin
-        $DRY_RUN_CMD mkdir -p ${kacheDir}
-      '';
     };
   };
 }

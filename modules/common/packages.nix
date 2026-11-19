@@ -16,7 +16,6 @@ lib.mkModule {
       home-manager
       fd
       bc
-      gcc
       git-ignore
       gnumake
       markdown-oxide
@@ -27,11 +26,13 @@ lib.mkModule {
       nodejs_24
       python313
       just
-      cargo
       nixd
       taplo
-      rustc
       pnpm
-    ];
+    ]
+    # On macOS `cc` must stay Apple clang from /usr/bin: GCC named `cc` cannot
+    # build aws-lc-sys or Objective-C. Rust comes from home-manager's
+    # lang.rust, so no cargo or rustc here either.
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ gcc ];
   };
 }
