@@ -17,6 +17,7 @@ myLib.mkHomeModule {
         enable = true;
       };
       extensions = with pkgs; [
+        gh-actions-lock
         gh-dash
         gh-notify
         gh-s
