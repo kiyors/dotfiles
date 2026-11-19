@@ -14,6 +14,7 @@
     # spotidownloader
     # nyaa
     rayburst
+    zuse
     # moviebox-tui
     # recordly
   ];
