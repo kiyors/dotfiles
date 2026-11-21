@@ -25,39 +25,48 @@ myLib.mkHomeModule {
           pip
         ];
 
-      extraPackages = with pkgs; [
-        tree-sitter
-        lua54Packages.jsregexp
-        nodejs_24
-        vscode-langservers-extracted
-        tailwindcss-language-server
-        fzf
-        unzip
-        lua
-        lua-language-server
-        lua53Packages.luacheck
-        luajitPackages.jsregexp
-        lua51Packages.luarocks-nix
-        luarocks
-        nixd
-        selene
-        uv
-        typescript
-        gopls
-        gofumpt
-        stylua
-        harper
-        gnumake
-        go
-        gcc
-        ripgrep
-        wordnet
-        imagemagick
-        ghostscript
-        tectonic
-        mermaid-cli
-        libiconv
-      ];
+      extraPackages =
+        with pkgs;
+        [
+          tree-sitter
+          lua54Packages.jsregexp
+          vscode-langservers-extracted
+          tailwindcss-language-server
+          fzf
+          unzip
+          lua
+          lua-language-server
+          lua53Packages.luacheck
+          luajitPackages.jsregexp
+          lua51Packages.luarocks-nix
+          luarocks
+          nixd
+          selene
+          gopls
+          gofumpt
+          stylua
+          harper
+          gnumake
+          gcc
+          ripgrep
+          wordnet
+          imagemagick
+          ghostscript
+          tectonic
+          mermaid-cli
+          libiconv
+        ]
+        # Mason's servers (ts_ls, eslint, ...) run on Node.js and need tsc.
+        # lang.node provides both; without it, keep neovim's own copies off
+        # the system profile instead of shadowing a toolchain in the profile.
+        ++ lib.optionals (!config.lang.node.enable) [
+          nodejs_26
+          typescript
+        ]
+        # Likewise uv (Mason's Python servers) comes from lang.python and go
+        # (gopls, gofumpt) from lang.go when they are on.
+        ++ lib.optionals (!config.lang.python.enable) [ uv ]
+        ++ lib.optionals (!config.lang.go.enable) [ go ];
 
       extraWrapperArgs = [
         "--suffix"

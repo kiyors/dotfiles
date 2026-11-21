@@ -10,16 +10,20 @@ myLib.mkHomeModule {
   name = "lang.python";
   description = "Python (uv) development environment";
   config = {
-    home.packages = with pkgs; [
-      python313 # Latest stable Python
-      uv # Fast Python package manager
-      ruff # Fast linter and formatter
-      pyright # Static type checker (LSP)
-    ];
+    # The newest CPython crucible pins, from python-build-standalone, with uv
+    # next to it. uv runs with UV_PYTHON set to this python3 and never
+    # downloads or installs one of its own, so no UV_PYTHON here: setting it
+    # would override crucible's and the module warns about it. Projects that
+    # need another release get it from their dev shell.
+    programs.crucible.python = {
+      enable = true;
+      extraPackages = with pkgs; [
+        ruff # Fast linter and formatter
+        pyright # Static type checker (LSP)
+      ];
+    };
 
     home.sessionVariables = {
-      # Tell uv to use the Nix-provided Python by default
-      UV_PYTHON = "${pkgs.python313}/bin/python";
       # Faster uv operations
       UV_LINK_MODE = "copy";
     };

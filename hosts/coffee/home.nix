@@ -25,6 +25,7 @@
   ];
 
   lang = {
+    go.enable = true;
     zig.enable = true;
     rust.enable = true;
     node.enable = true;

@@ -24,7 +24,6 @@ myLib.mkHomeModule {
   globalConfig = config;
   name = "lang.rust";
   description = "Rust development environment";
-  imports = [ inputs.crucible.homeManagerModules.default ];
   config = {
     # Stable Rust from crucible, with huacnlee/cargo in place of stock cargo:
     # every project and worktree shares one build directory under

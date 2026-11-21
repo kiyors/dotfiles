@@ -10,13 +10,13 @@ myLib.mkHomeModule {
   name = "lang.zig";
   description = "Enable Zig development environment";
   config = {
-    home.packages = with pkgs; [
-      zig # The compiler
-      zls # The Language Server (LSP)
-    ];
-
-    # If you want Zsh integration (like completions),
-    # most of the time the zig package handles this,
-    # but you can add custom shell logic here if needed.
+    # The newest stable Zig crucible pins, from ziglang.org.
+    programs.crucible.zig = {
+      enable = true;
+      extraPackages = with pkgs; [
+        # nixpkgs' zls follows nixpkgs' zig, not crucible's pin.
+        zls # The Language Server (LSP)
+      ];
+    };
   };
 }
