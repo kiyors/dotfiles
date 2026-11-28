@@ -35,6 +35,9 @@ pub enum Commands {
     /// Report which directories are using the most disk space
     Space(SpaceArgs),
 
+    /// Update self-maintained Nix packages (`pkgs/`) and overlays (`overlays/`)
+    Up(UpArgs),
+
     /// Generate shell completions
     GenerateCompletion(CompletionArgs),
 }
@@ -332,6 +335,45 @@ pub struct SpaceArgs {
 }
 
 #[derive(Debug, Args)]
+pub struct UpArgs {
+    /// Specific package or overlay names to update (defaults to all)
+    #[arg(value_name = "TARGET")]
+    pub targets: Vec<String>,
+
+    /// Path to the dotfiles repository (defaults to current git repo, `$DOTFILES_DIR`, or `~/dotfiles`)
+    #[arg(long, value_name = "PATH")]
+    pub repo: Option<std::path::PathBuf>,
+
+    /// Limit updates to `pkgs/`
+    #[arg(long, default_value_t = false, conflicts_with = "overlays_only")]
+    pub pkgs_only: bool,
+
+    /// Limit updates to `overlays/`
+    #[arg(long, default_value_t = false, conflicts_with = "pkgs_only")]
+    pub overlays_only: bool,
+
+    /// Skip entries commented out in `pkgs/default.nix` or `overlays/default.nix`
+    #[arg(long, default_value_t = false)]
+    pub active_only: bool,
+
+    /// Build updated derivations with `nix build --no-link` after updating
+    #[arg(long, default_value_t = false)]
+    pub build: bool,
+
+    /// Skip confirmation prompt and update all outdated packages
+    #[arg(short = 'y', long, default_value_t = false)]
+    pub yes: bool,
+
+    /// Check for updates without modifying any files
+    #[arg(long, default_value_t = false)]
+    pub dry_run: bool,
+
+    /// Suppress routine progress output
+    #[arg(short, long, default_value_t = false)]
+    pub quiet: bool,
+}
+
+#[derive(Debug, Args)]
 pub struct CompletionArgs {
     #[arg(value_enum)]
     pub shell: Shell,
@@ -370,6 +412,7 @@ mod tests {
             "clean-tmp",
             "doctor",
             "space",
+            "up",
             "generate-completion",
         ] {
             let argv: Vec<&str> = if name == "generate-completion" {
@@ -462,6 +505,17 @@ mod tests {
         };
         assert_eq!(args.paths.len(), 2);
         assert_eq!(args.top, 5);
+    }
+
+    #[test]
+    fn up_parses_targets_and_yes_flag() {
+        let Cli { command } = parse(&["coffee", "up", "zuse", "rayburst", "-y", "--dry-run"]);
+        let Commands::Up(args) = command else {
+            panic!("expected up");
+        };
+        assert_eq!(args.targets, ["zuse", "rayburst"]);
+        assert!(args.yes);
+        assert!(args.dry_run);
     }
 
     #[test]

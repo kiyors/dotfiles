@@ -2,49 +2,47 @@ final: prev:
 let
   rayburst = (prev.rayburst or prev.motrix-next).overrideAttrs (oldAttrs: rec {
     pname = "rayburst";
-    version = "4.0.1";
+    version = "4.1.3";
 
     src = prev.fetchFromGitHub {
       owner = "AnInsomniacy";
       repo = "rayburst";
       tag = "v${version}";
-      hash = "sha256-ViMwZA3HsouYH7bV5BWPuNrOxT1ySfOruBRIyPrasgw=";
+      hash = "sha256-Md0NOlT0cNcY0pToEaXVpHa/DdhcjbTwhYJB432Geyw=";
     };
 
     cargoDeps = prev.rustPlatform.fetchCargoVendor {
       inherit src;
-      sourceRoot = "${pname}-${version}/${oldAttrs.cargoRoot}";
-      hash = "sha256-5OkOO9jnI9/CSGN7Bsmbe7S5MGfAPWBGYz1PPYzHWm0=";
+      sourceRoot = "${src.name}/${oldAttrs.cargoRoot}";
+      hash = "sha256-NJnlI/Br4h/ch0+qU7Ei2xHUtxrKQt+Kq3CjaIfW7Nw=";
     };
 
     pnpmDeps = prev.fetchPnpmDeps {
       inherit pname version src;
       pnpm = prev.pnpm_11;
-      hash = "sha256-zFV87FMMtJQXcus3p0OQDUQ1yVgJ0RgN2EangBw6Y1s=";
+      hash = "sha256-S7xM5GLxQahOk1Mpter2kCkSxyntfN1tEexGJSRjhLE=";
       fetcherVersion = 4;
     };
 
     patches = [ ];
 
-    postPatch =
-      (oldAttrs.postPatch or "")
-      + ''
-        substituteInPlace scripts/build-native-messaging-launcher.mjs \
-          --replace-fail "join(tauriDir, 'target'" "join(root, 'target'"
+    postPatch = (oldAttrs.postPatch or "") + ''
+      substituteInPlace scripts/build-native-messaging-launcher.mjs \
+        --replace-fail "join(tauriDir, 'target'" "join(root, 'target'"
 
-        if [ -f src-tauri/tauri.macos.conf.json ]; then
-          jq '
-            del(.build.beforeBundleCommand) |
-            .bundle.icon = (.bundle.icon | map(select(. != "generated-icons/Assets.car")))
-          ' src-tauri/tauri.macos.conf.json | sponge src-tauri/tauri.macos.conf.json
-        fi
+      if [ -f src-tauri/tauri.macos.conf.json ]; then
+        jq '
+          del(.build.beforeBundleCommand) |
+          .bundle.icon = (.bundle.icon | map(select(. != "generated-icons/Assets.car")))
+        ' src-tauri/tauri.macos.conf.json | sponge src-tauri/tauri.macos.conf.json
+      fi
 
-        echo "exit 0" > scripts/compile-macos-icon.sh
+      echo "exit 0" > scripts/compile-macos-icon.sh
 
-        if [ -f src-tauri/tauri.release.json ]; then
-          jq '.bundle.createUpdaterArtifacts = false' src-tauri/tauri.release.json | sponge src-tauri/tauri.release.json
-        fi
-      '';
+      if [ -f src-tauri/tauri.release.json ]; then
+        jq '.bundle.createUpdaterArtifacts = false' src-tauri/tauri.release.json | sponge src-tauri/tauri.release.json
+      fi
+    '';
 
     # Explicitly support darwin build dependencies if needed
     buildInputs =

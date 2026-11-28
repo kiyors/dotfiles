@@ -8,15 +8,8 @@
 {
 
   home.packages = with pkgs; [
-    # multica
-    # multica-cli
-    # spotiflac
-    # spotidownloader
-    # nyaa
     rayburst
     zuse
-    # moviebox-tui
-    # recordly
   ];
 
   imports = [

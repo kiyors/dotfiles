@@ -15,6 +15,7 @@
 //! - [`log`]     — whether a child may write to the terminal
 //! - [`space`]   — disk size accounting (volumes, directory sizes)
 //! - [`ui`]      — shared terminal formatting
+//! - [`up`]      — update self-maintained Nix packages and overlays
 
 mod cleanup;
 mod cli;
@@ -22,6 +23,7 @@ mod clutter;
 mod cmd;
 mod deep;
 mod doctor;
+mod json;
 mod log;
 mod notify;
 mod reap;
@@ -30,6 +32,7 @@ mod space_cmd;
 mod tmp;
 mod tool;
 mod ui;
+mod up;
 
 use clap::{CommandFactory, Parser};
 use clap_complete::generate;
@@ -52,6 +55,7 @@ fn main() -> ExitCode {
         }
         Commands::Doctor(args) => doctor::run(args),
         Commands::Space(args) => space_cmd::run(args),
+        Commands::Up(args) => up::run(args),
         Commands::GenerateCompletion(args) => {
             let mut command = Cli::command();
             generate(

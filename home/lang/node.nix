@@ -26,6 +26,7 @@ myLib.mkHomeModule {
     programs.crucible.node = {
       enable = true;
       package = crucible.lib.${system}.node.toolchain {
+        vitePlus = true;
         version = "lts";
         packageManager = "pnpm@12";
       };

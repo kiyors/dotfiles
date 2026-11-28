@@ -19,36 +19,29 @@ function y() {
 # Direnv hook (cached)
 _cached_eval direnv direnv hook zsh
 
-# Base URL for the templates
-# NIX_TEMPLATE_URL="https://flakehub.com/f/the-nix-way/dev-templates/*"
-NIX_TEMPLATE_URL="github:kiyors/templates"
+# ── Nix flake templates (crucible init / add) ────────────────────────
+# The template commands live in crucible now; these wrappers keep the
+# `init` and `add` names in this shell.
 
-# Initialize the current directory with a template
-function nix-init {
-  local template="${1:-empty}"
-  nix flake init --template "$NIX_TEMPLATE_URL#$template"
-  direnv allow
+# Create a new project from a template: init <directory> [template]
+function init {
+  local dir="${1:-}"
+  if [[ -z "$dir" ]]; then
+    echo "Usage: init <directory> [template]"
+    echo "Example: init my-project node"
+    return 1
+  fi
+  if [[ -n "${2:-}" ]]; then
+    crucible init "$dir" "$2" || return 1
+  else
+    crucible init "$dir" || return 1
+  fi
+  cd "$dir" && direnv allow
 }
 
-# Create a new project with a template
-function nix-new {
-  local dir="$1"
-  local template="${2:-empty}"
-
-  if [[ -z "$dir" ]]; then
-    echo "Usage: nix-new <directory> [template]"
-    echo "Example: nix-new my-project node"
-    return 1
-  fi
-
-  if [[ -d "$dir" ]]; then
-    echo "Directory \"$dir\" already exists!"
-    return 1
-  fi
-
-  nix flake new "$dir" --template "$NIX_TEMPLATE_URL#$template"
-  cd "$dir"
-  direnv allow
+# Add a template to the project in the current directory: add [template]
+function add {
+  crucible add "$@" && direnv allow
 }
 
 # ── Shell history backup ─────────────────────────────────────────────

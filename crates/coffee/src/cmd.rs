@@ -77,6 +77,24 @@ pub fn run_captured(program: &str, args: &[impl AsRef<str>]) -> Launch {
         .map_or_else(Launch::Failed, Launch::Ran)
 }
 
+/// Full output of a child process that ran to completion.
+#[derive(Debug)]
+pub struct CommandOutput {
+    pub status: ExitStatus,
+    pub stdout: String,
+    pub stderr: String,
+}
+
+/// Run `program`, capturing both stdout and stderr regardless of exit status.
+pub fn output(program: &str, args: &[impl AsRef<str>]) -> Result<CommandOutput, std::io::Error> {
+    let out = command(program, args).output()?;
+    Ok(CommandOutput {
+        status: out.status,
+        stdout: String::from_utf8_lossy(&out.stdout).into_owned(),
+        stderr: String::from_utf8_lossy(&out.stderr).into_owned(),
+    })
+}
+
 /// Run `program`, capture stdout, and return it as lossy UTF-8.
 ///
 /// `None` covers both "could not start" and "produced no stdout", so callers
