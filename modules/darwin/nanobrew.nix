@@ -35,6 +35,7 @@ in
           onActivation = {
             cleanup = "uninstall"; # removed from the lists = uninstalled
             upgrade = true;
+            cleanupCache = true; # nb cleanup: drop downloaded bottles and casks
           };
 
           inherit (packages) brews casks masApps;

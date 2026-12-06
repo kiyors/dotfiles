@@ -869,11 +869,11 @@
         "zig-overlay": "zig-overlay"
       },
       "locked": {
-        "lastModified": 1796558351,
-        "narHash": "sha256-YwB+3BIlxUhTgR0ckqHsALOgzkG6zZrkRc67qIS20MM=",
+        "lastModified": 1796560489,
+        "narHash": "sha256-WTIgUw6d2lpbCrjJAzwcRXYMHTDnWpjMU+bx8C58fMI=",
         "owner": "kiyors",
         "repo": "nix-nanobrew",
-        "rev": "232f959dc9eb77b8a2845331f2431350b6fecf24",
+        "rev": "cfcddb5c4862a8f6dff188715893a6b798cbfd92",
         "type": "github"
       },
       "original": {
