@@ -1,12 +1,13 @@
 {
-  pkgs,
   inputs,
   config,
   lib,
   ...
 }:
+let
+  packages = import ./brew-packages.nix;
+in
 {
-  # 1. Import the base nix-nanobrew logic from flake inputs
   imports = [ inputs.nix-nanobrew.darwinModules.nix-nanobrew ];
 
   inherit
@@ -15,78 +16,25 @@
       name = "darwin.nanobrew";
       description = "macOS nanobrew package manager setup";
       config = {
-        # Extra system setup
-        environment.systemPackages = with pkgs; [ pkg-config ];
-        environment.systemPath = [ "/opt/nanobrew/prefix/bin" ];
-
-        # 2. Configure nix-nanobrew options directly as shown in homebrew.nix
+        # user defaults to system.primaryUser; the package defaults to the
+        # prebuilt release binary pinned by the nix-nanobrew input. The
+        # module also puts /opt/nanobrew/prefix/bin on PATH.
         nix-nanobrew = {
           enable = true;
-          user = "gaurav";
+          # Moves the listed packages from Homebrew to nanobrew (Homebrew
+          # itself stays). Safe to leave on: once moved, it does nothing.
           autoMigrate = true;
+          # Like HOMEBREW_NO_ANALYTICS in homebrew.nix.
+          telemetry = false;
+          # Phase 1 (migration): install and move only. After the first
+          # successful switch, set cleanup = "uninstall" and upgrade = true.
           onActivation = {
-            # autoUpdate = false;
-            cleanup = "uninstall"; # Genuine declarative cleanup: remove from config = remove from system
-            upgrade = true;
+            cleanup = "none";
+            upgrade = false;
           };
-          package = inputs.nix-nanobrew.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-          # Declarative package lists hardcoded in the module
-          casks = [
-            "iina"
-            "blip"
-            # "bruno"
-            "raycast"
-            "spotify"
-            "obsidian"
-            "antigravity"
-            # "google-drive"
-            "google-chrome"
-            # "brave-browser"
-            # "helium-browser"
-            "keyboardcleantool"
-            # "netbirdio/tap/netbird-ui"
-            "mhaeuser/mhaeuser/battery-toolkit"
-          ];
-
-          brews = [
-            "mas"
-            "mole"
-            "sheets"
-            # "colima"
-            # "docker"
-            "libiconv"
-            "tesseract"
-            "gemini-cli"
-            "tree-sitter"
-            # "docker-buildx"
-            "tesseract-lang"
-            # "docker-compose"
-            "tree-sitter-cli"
-            "netbirdio/tap/netbird"
-            "Arthur-Ficial/tap/apfel"
-          ];
+          inherit (packages) brews casks masApps;
         };
-
-        # 3. Handle Xcode prerequisites (standard pattern)
-        system.activationScripts.preActivation.text = ''
-          echo "━━━ Checking Prerequisites ━━━"
-          if ! xcode-select -p &> /dev/null; then
-            echo "Installing Xcode Command Line Tools..."
-            touch /tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress
-            PROD=$(softwareupdate -l | grep "\*.*Command Line" | tail -n 1 | sed 's/^[^C]* //')
-            if [ -n "$PROD" ]; then
-              softwareupdate -i "$PROD" --verbose
-              echo "✓ Xcode Command Line Tools: Installed"
-            fi
-            rm -f /tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress
-          fi
-
-          if ! /usr/bin/pgrep -q oahd; then
-            echo "Installing Rosetta 2..."
-            sudo softwareupdate --install-rosetta --agree-to-license 2>/dev/null || true
-          fi
-        '';
       };
     })
     options

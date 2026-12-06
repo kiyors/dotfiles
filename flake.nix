@@ -16,6 +16,7 @@
     nixcord.url = "github:kaylorben/nixcord";
     nix-nanobrew = {
       url = "github:kiyors/nix-nanobrew";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-homebrew = {
       url = "github:zhaofengli-wip/nix-homebrew";

@@ -90,6 +90,8 @@
       "/run/current-system/sw/bin"
       "$HOME/.nix-profile/bin"
       "$HOME/.cargo/bin"
+      # nanobrew before Homebrew, so packages moved to nanobrew win.
+      "/opt/nanobrew/prefix/bin"
       "/opt/homebrew/bin"
     ];
   };

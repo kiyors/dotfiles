@@ -27,8 +27,9 @@
   modules = {
     common.packages.enable = true;
     darwin = {
+      # Homebrew stays installed (nix-homebrew); nanobrew manages the packages.
       homebrew.enable = true;
-      nanobrew.enable = false;
+      nanobrew.enable = true;
       settings.enable = true;
       packages.enable = true;
       fonts.enable = true;

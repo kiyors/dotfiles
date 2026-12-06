@@ -23,7 +23,7 @@ myLib.mkHomeModule {
         enable = true;
         autoStart = true;
         environment = {
-          PATH = "${config.home.homeDirectory}/.nix-profile/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+          PATH = "${config.home.homeDirectory}/.nix-profile/bin:/run/current-system/sw/bin:/opt/nanobrew/prefix/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
         };
       };
       settings = {
