@@ -34,15 +34,6 @@ lib.mkModule {
       };
     };
 
-    services.jankyborders = {
-      enable = true;
-      style = "round";
-      width = 4.0;
-      hidpi = true;
-      active_color = "0xffe1e3e4";
-      inactive_color = "0xff494d64";
-    };
-
     system = {
       configurationRevision = self.rev or self.dirtyRev or null;
       keyboard = {
@@ -157,14 +148,14 @@ lib.mkModule {
       };
       # Declarative default app associations (runs per-user via LaunchServices)
       activationScripts.postActivation.text = ''
-        if [ -d "/Applications/Zed.app" ] || [ -d "/Users/gaurav/Applications/Home Manager Apps/Zed.app" ]; then
+        if [ -d "/Applications/Zed.app" ] || [ -d "/Users/${config.system.primaryUser}/Applications/Home Manager Apps/Zed.app" ]; then
           for ext in .md .json .toml .yaml .yml .nix .rs .ts .tsx .js .jsx .go .py .lua .zig .sh .txt; do
-            sudo -u gaurav ${pkgs.duti}/bin/duti -s dev.zed.Zed "$ext" all 2>/dev/null || true
+            sudo -u ${lib.escapeShellArg config.system.primaryUser} ${pkgs.duti}/bin/duti -s dev.zed.Zed "$ext" all 2>/dev/null || true
           done
         fi
         if [ -d "/Applications/IINA.app" ]; then
           for ext in .mp4 .mkv .mov .webm .avi .flv .m4v; do
-            sudo -u gaurav ${pkgs.duti}/bin/duti -s com.colliderli.iina "$ext" all 2>/dev/null || true
+            sudo -u ${lib.escapeShellArg config.system.primaryUser} ${pkgs.duti}/bin/duti -s com.colliderli.iina "$ext" all 2>/dev/null || true
           done
         fi
       '';

@@ -307,6 +307,7 @@ pub fn run(args: &CleanupArgs) -> bool {
         // part of a deep clean.
         let system = reap::sample_processes();
         stats.dev_cache_bytes += deep::clean_dev_caches(args.dry_run, args.quiet, &system);
+        deep::nanobrew_cleanup(args.dry_run, args.quiet);
         deep::brew_cleanup(args.dry_run, args.quiet);
         deep::flush_macos_caches(args.dry_run, args.quiet);
     }

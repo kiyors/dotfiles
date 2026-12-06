@@ -118,7 +118,7 @@ fi
 # macOS-specific
 case "$(uname -s)" in
 Darwin)
-  export DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib
+  export DYLD_FALLBACK_LIBRARY_PATH="/opt/nanobrew/prefix/lib:/opt/homebrew/lib"
   # Homebrew
   export HOMEBREW_NO_ANALYTICS=1
   export HOMEBREW_NO_ENV_HINTS=1
@@ -132,8 +132,8 @@ Darwin)
     ln -sf /bin/stty "$HOME/.local/bin/stty"
   fi
 
-  # Ensure standard system tools are explicitly discoverable
-  export PATH="/opt/homebrew/bin:/usr/bin:/usr/sbin:$PATH"
+  # Keep nanobrew ahead of Homebrew and ensure standard system tools remain discoverable
+  export PATH="/opt/nanobrew/prefix/bin:/opt/homebrew/bin:$PATH:/usr/bin:/usr/sbin"
 
   # Ensure your local environment always clears a path for the standalone toolchain
   unset SDKROOT

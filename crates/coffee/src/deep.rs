@@ -129,6 +129,32 @@ pub fn brew_cleanup(dry_run: bool, quiet: bool) {
     }
 }
 
+/// Drop nanobrew's downloaded bottles, casks, cached API data and unused store entries.
+pub fn nanobrew_cleanup(dry_run: bool, quiet: bool) {
+    let out = Printer::quiet(quiet);
+    let args = vec!["cleanup".to_string()];
+
+    out.step("nb", &args);
+
+    if dry_run {
+        out.dry_run("Would execute nb cleanup");
+        return;
+    }
+
+    // nanobrew is optional, so a missing binary is not an error.
+    let launch = Mode::from_quiet(quiet).run("nb", &args);
+
+    let Some(status) = launch.status() else {
+        return;
+    };
+
+    if launch.is_success() {
+        out.ok("Successfully executed nb cleanup");
+    } else {
+        out.failure(format!("nb cleanup exited with status: {status}"));
+    }
+}
+
 /// Rebuild the macOS DNS caches (`dscacheutil`, `mDNSResponder`) and the
 /// macOS thumbnail cache (`qlmanage`).
 #[allow(clippy::needless_pass_by_value)] // `quiet` is forwarded to the printer

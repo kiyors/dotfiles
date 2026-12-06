@@ -21,7 +21,7 @@ My personal dotfiles managed with Nix flakes, featuring configurations for devel
 
 - **Window Manager**: [AeroSpace](https://github.com/nikitabobko/AeroSpace) (tiling WM)
 - **Terminal**: Ghostty
-- **Package Manager**: Homebrew (managed via Nix)
+- **Package Manager**: [nanobrew](https://github.com/justrach/nanobrew) + Homebrew (managed via Nix)
 - **Hosts**:
   - `coffee` - MacBook configuration
 

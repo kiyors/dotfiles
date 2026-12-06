@@ -22,8 +22,8 @@ PROJECT_SH="$MOLE_DIR/libexec/lib/clean/project.sh"
 PURGE_SHARED_SH="$MOLE_DIR/libexec/lib/clean/purge_shared.sh"
 
 if [[ ! -f "$PROJECT_SH" ]]; then
-    # Fallback to Homebrew Cellar search
-    PROJECT_SH="$(find /opt/homebrew/Cellar/mole -name "project.sh" -path "*/lib/clean/project.sh" 2>/dev/null | sort -V | tail -n 1 || true)"
+    # Fallback to nanobrew / Homebrew Cellar search
+    PROJECT_SH="$(find /opt/nanobrew/prefix/Cellar/mole /opt/homebrew/Cellar/mole -name "project.sh" -path "*/lib/clean/project.sh" 2>/dev/null | sort -V | tail -n 1 || true)"
     if [[ -n "$PROJECT_SH" ]]; then
         PURGE_SHARED_SH="$(dirname "$PROJECT_SH")/purge_shared.sh"
     fi

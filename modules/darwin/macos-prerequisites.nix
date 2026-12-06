@@ -74,7 +74,7 @@ in
         # echo "Purging unneeded simulation runtimes..."
         # rm -rf /Library/Developer/CoreSimulator/Profiles/Runtimes/*
       else
-        echo "ℹ️  Xcode.app not found yet. It will be configured on the next switch after Homebrew finishes downloading it."
+        echo "ℹ️  Xcode.app not found yet. It will be configured on the next switch after mas finishes downloading it."
       fi
     '';
   };

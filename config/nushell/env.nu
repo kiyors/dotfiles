@@ -10,6 +10,7 @@ $env.PATH = ($env.PATH | split row (char esep) | prepend [
     "/run/current-system/sw/bin"
     $"($env.HOME)/.nix-profile/bin"
     "/nix/var/nix/profiles/default/bin"
+    "/opt/nanobrew/prefix/bin"
     "/opt/homebrew/bin"
     $"($env.HOME)/.cargo/bin"
     $"($env.HOME)/.local/share/go/bin"
@@ -61,5 +62,5 @@ atuin init nu | save --force $"($nu.cache-dir)/atuin.nu"
 
 # macOS specific
 if $nu.os-info.name == "macos" {
-    $env.DYLD_FALLBACK_LIBRARY_PATH = "/opt/homebrew/lib"
+    $env.DYLD_FALLBACK_LIBRARY_PATH = "/opt/nanobrew/prefix/lib:/opt/homebrew/lib"
 }
