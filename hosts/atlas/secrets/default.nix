@@ -12,9 +12,9 @@
       sshDir = "${config.home.homeDirectory}/.ssh";
     in
     {
-      sshconfig = {
-        path = "${sshDir}/config";
-      };
+      # Decrypted to sops-nix's default location; home/ssh.nix owns
+      # ~/.ssh/config and includes it (see programs.ssh.includes below).
+      sshconfig = { };
       github-key = {
         path = "${sshDir}/github";
         mode = "0600";
@@ -57,4 +57,10 @@
   systemd.user.services.mbsync.Unit.After = [ "sops-nix.service" ];
 
   wayland.windowManager.hyprland.settings.exec-once = [ "systemctl --user start sops-nix" ];
+
+  # Private host entries come first in ~/.ssh/config, so they win over the
+  # defaults from home/ssh.nix.
+  programs.ssh.includes = [ config.sops.secrets.sshconfig.path ];
+  # ~/.ssh/config used to be the sops-nix symlink; let home-manager replace it.
+  home.file.".ssh/config".force = true;
 }
