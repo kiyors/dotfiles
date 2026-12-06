@@ -86,48 +86,6 @@
         "type": "github"
       }
     },
-    "brew-api": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796437049,
-        "narHash": "sha256-pux3V4FXQs17k2XoX/PCz3fJDEKrrt/znJNTFaOCnBs=",
-        "owner": "BatteredBunny",
-        "repo": "brew-api",
-        "rev": "625b66b4c179a9d8ad3204faee40e2701467d035",
-        "type": "github"
-      },
-      "original": {
-        "owner": "BatteredBunny",
-        "repo": "brew-api",
-        "type": "github"
-      }
-    },
-    "brew-nix": {
-      "inputs": {
-        "brew-api": [
-          "brew-api"
-        ],
-        "nix-darwin": [
-          "nix-darwin"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1792145718,
-        "narHash": "sha256-h5Go3/IBRHALRrzPivujltNar/XlQ8zddcI4tHdn5Bw=",
-        "owner": "BatteredBunny",
-        "repo": "brew-nix",
-        "rev": "c9d44a9d6014dd47c7ac542dccf89b607e3faa12",
-        "type": "github"
-      },
-      "original": {
-        "owner": "BatteredBunny",
-        "repo": "brew-nix",
-        "type": "github"
-      }
-    },
     "brew-src": {
       "flake": false,
       "locked": {
@@ -1253,8 +1211,6 @@
       "inputs": {
         "amane": "amane",
         "betterfox": "betterfox",
-        "brew-api": "brew-api",
-        "brew-nix": "brew-nix",
         "crucible": "crucible",
         "determinate": "determinate",
         "disko": "disko",

@@ -25,6 +25,19 @@ myLib.mkHomeModule {
   name = "lang.rust";
   description = "Rust development environment";
   config = {
+    # blaze (indexable-inc/blaze): young experimental cargo-alternative,
+    # `blaze build`, alongside huacnlee/cargo (which keeps working; plain
+    # `cargo build` is NOT routed to blaze; blaze has no daemon). Needs a C
+    # compiler for linking. Upstream ships arm64-only binaries, so enable
+    # only there; `nixpkgs.blaze` is an unrelated C++ library.
+    programs.crucible.blaze = {
+      enable = lib.elem system [
+        "aarch64-linux"
+        "aarch64-darwin"
+      ];
+      extraPackages = [ pkgs.clang ];
+    };
+
     # Stable Rust from crucible, with huacnlee/cargo in place of stock cargo:
     # every project and worktree shares one build directory under
     # ~/.cargo/targets that the fork keeps under the `gc` limits below, so
