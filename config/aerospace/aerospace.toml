@@ -15,8 +15,8 @@ auto-reload-config = true
 # Enable focus follows mouse
 focus-follows-mouse.enabled = true
 
-# Start AeroSpace at login
-start-at-login = true
+# Managed by Home Manager launchd agent (home/aerospace.nix) to avoid double-launch
+start-at-login = false
 
 # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
 enable-normalization-flatten-containers                         = true

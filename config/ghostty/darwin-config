@@ -38,7 +38,7 @@ font-style-bold = default
 font-style-italic = default
 font-style-bold-italic = "Cartograph CF Bold Italic"
 font-synthetic-style = bold,italic,bold-italic
-font-size = 14
+font-size = 12
 font-thicken = true
 grapheme-width-method = unicode
 

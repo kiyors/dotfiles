@@ -22,6 +22,7 @@
     ./mpv.nix
     ./spicetify.nix
     ./sops.nix
+    ./ssh.nix
     ./dirs.nix
     ./cli
   ];

@@ -24,6 +24,8 @@
             HOMEBREW_REPOSITORY = "/opt/homebrew";
             HOMEBREW_NO_INSTALL_FROM_API = "0";
             HOMEBREW_INSTALL_FROM_API = "1";
+            HOMEBREW_NO_ANALYTICS = "1";
+            HOMEBREW_NO_ENV_HINTS = "1";
           };
         };
         nix-homebrew = {
@@ -38,13 +40,6 @@
           taps = {
             "homebrew/homebrew-core" = inputs.homebrew-core;
             "homebrew/homebrew-cask" = inputs.homebrew-cask;
-            "mhaeuser/homebrew-mhaeuser" = inputs.homebrew-mhaeuser;
-            "netbirdio/homebrew-tap" = inputs.homebrew-netbirdio;
-            "Arthur-Ficial/homebrew-tap" = inputs.homebrew-arthur-ficial;
-            "augani/homebrew-dory" = inputs.homebrew-augani;
-            "abue-ammar/homebrew-tinycast" = inputs.homebrew-tinycast;
-            "crmne/homebrew-tap" = inputs.homebrew-crmne;
-            "anomalyco/homebrew-tap" = inputs.homebrew-anomalyco;
           };
         };
 
@@ -83,16 +78,18 @@
 
           # Configure full Xcode path if it has finished downloading via Homebrew mas
           if [ -d "/Applications/Xcode.app" ]; then
-            echo "Configuring Xcode developer directory..."
-            xcode-select --switch /Applications/Xcode.app/Contents/Developer
-            xcodebuild -license accept || true
+            if [ "$(xcode-select -p 2>/dev/null)" != "/Applications/Xcode.app/Contents/Developer" ]; then
+              echo "Configuring Xcode developer directory..."
+              xcode-select --switch /Applications/Xcode.app/Contents/Developer
+            fi
 
             # Install Xcode system components (CoreSimulator.framework, etc.) when
             # first launch is pending. Without these, xcodebuild cannot load
             # IDESimulatorFoundation and every xcodebuild invocation spews
             # "Library not loaded: /Library/Developer/PrivateFrameworks/CoreSimulator.framework".
             if ! xcodebuild -checkFirstLaunchStatus &>/dev/null; then
-              echo "Running Xcode first launch (installing system components)..."
+              echo "Running Xcode first launch (accepting license & installing system components)..."
+              xcodebuild -license accept || true
               xcodebuild -runFirstLaunch || true
               if xcodebuild -checkFirstLaunchStatus &>/dev/null; then
                 echo "✓ Xcode system components: installed"
@@ -103,20 +100,18 @@
               echo "✓ Xcode system components: up-to-date"
             fi
 
-            # ⬇️ ADD THIS LINE HERE ⬇️
-            echo "Ensuring Metal Toolchain component is installed..."
-            xcodebuild -downloadComponent MetalToolchain || true
+            if ! xcrun -f metal &>/dev/null; then
+              echo "Installing Metal Toolchain component..."
+              xcodebuild -downloadComponent MetalToolchain || true
+            else
+              echo "✓ Metal Toolchain: installed"
+            fi
 
             # Optional: Uncomment this to keep Xcode footprint minimal (~20GB savings)
             # echo "Purging unneeded simulation runtimes..."
             # rm -rf /Library/Developer/CoreSimulator/Profiles/Runtimes/*
           else
             echo "ℹ️  Xcode.app not found yet. It will be configured on the next switch after Homebrew finishes downloading it."
-          fi
-
-          # Trust non-official taps for casks
-          if [ -x /opt/homebrew/bin/brew ]; then
-            sudo -u gaurav /opt/homebrew/bin/brew trust abue-ammar/tinycast anomalyco/tap arthur-ficial/tap augani/dory crmne/tap mhaeuser/mhaeuser netbirdio/tap 2>/dev/null || true
           fi
         '';
 
@@ -182,7 +177,6 @@
             # "gemini-cli"
             "tree-sitter"
             "docker-buildx"
-            # "tesseract-lang"
             "docker-compose"
             "docker-credential-helper"
             "tree-sitter-cli"

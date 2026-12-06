@@ -11,7 +11,17 @@
   ];
 
   ids.gids.nixbld = 350;
-  networking.hostName = "coffee";
+  networking = {
+    hostName = "coffee";
+    computerName = "coffee";
+    localHostName = "coffee";
+    applicationFirewall = {
+      enable = true;
+      enableStealthMode = true;
+      allowSigned = true;
+      allowSignedApp = true;
+    };
+  };
   system.primaryUser = "gaurav";
 
   modules = {

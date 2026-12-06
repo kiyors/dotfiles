@@ -1,0 +1,19 @@
+# leaf configuration — https://github.com/RivoLink/leaf
+# Managed via dotfiles (home/cli/leaf.nix)
+
+editor = 'nvim +{$line} +"normal! zz"'
+theme  = "catppuccin-mocha"
+watch  = false
+
+# Display
+code-line-numbers   = true
+file-history-length = 30
+file-picker-width   = "75%"
+keep-soft-breaks    = true
+main-line-numbers   = false
+page-scroll-size    = "20rows"
+scroll-with-enter   = false
+toc-filelist-width  = "25%"
+
+# Extra file types shown in the file picker (code files get syntax highlighting)
+extras = [ "txt", "json", "yaml", "yml", "toml", "nix", "lua", "rs", "ts", "tsx", "go", "py" ]

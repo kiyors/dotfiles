@@ -14,12 +14,10 @@ myLib.mkHomeModule {
     programs.nh = {
       enable = true;
       clean = {
-        enable = true;
-        # No extraArgs: on darwin the home-manager module passes the whole
-        # string as a single argv element, so a value like
-        # "--delete-older-than 0d --gc" reached nh as one bogus argument (and
-        # neither flag exists on `nh clean`). nh's defaults already keep the
-        # current generation of each user profile and run the store gc.
+        # On Darwin, modules/darwin/zombie-reaper.nix (coffee system-cleanup)
+        # and determinateNixd handle generation retention (5 gens / 14d) and GC.
+        # Running nh.clean's separate launchd job on macOS would undercut that.
+        enable = !pkgs.stdenv.hostPlatform.isDarwin;
       };
       flake = "${config.home.homeDirectory}/dotfiles";
     };

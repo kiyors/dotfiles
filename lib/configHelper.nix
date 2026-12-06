@@ -37,7 +37,7 @@ let
       inherit system;
       inherit (nixpkgs) lib;
       config.allowUnfree = true;
-      overlays = standardOverlays ++ (lib.optional (isDarwin system) inputs.brew-nix.overlays.default);
+      overlays = standardOverlays;
     };
 
 in
@@ -117,7 +117,7 @@ rec {
 
       modules = [
         ../hosts/${hostname}/default.nix
-        { nixpkgs.overlays = [ inputs.brew-nix.overlays.default ] ++ standardOverlays ++ extraOverlays; }
+        { nixpkgs.overlays = standardOverlays ++ extraOverlays; }
       ]
       ++ lib.optionals withHomeManager [
         home-manager.darwinModules.home-manager

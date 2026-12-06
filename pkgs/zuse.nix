@@ -6,16 +6,16 @@
 
 let
   pname = "zuse";
-  version = "0.27.10";
+  version = "0.27.14";
 
   sources = {
     "aarch64-darwin" = {
       url = "https://github.com/opcodehq/zuse/releases/download/v${version}/zuse-${version}-macos-aarch64.tar.gz";
-      sha256 = "sha256-uJvZdUcS5lgpf2mzh7LW1amgEmEsw3H6TjZLL9yY4j8=";
+      sha256 = "sha256-hcIWiRCjosZDNhsks+9GsFDtgh5IuVjwSXkysFilJVY=";
     };
     "x86_64-darwin" = {
       url = "https://github.com/opcodehq/zuse/releases/download/v${version}/zuse-${version}-macos-x86_64.tar.gz";
-      sha256 = "sha256-z4R6KxrEHYDwAPaYBRzLygdIeH4rjTmgw1Eg25NKZTg=";
+      sha256 = "sha256-pP/zCxtwzOVqWEYGLAhl1O9VRF7hf2/ISzA0XfBgZyw=";
     };
   };
 

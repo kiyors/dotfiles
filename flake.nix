@@ -29,44 +29,6 @@
       url = "github:homebrew/homebrew-cask";
       flake = false;
     };
-    homebrew-mhaeuser = {
-      url = "github:mhaeuser/homebrew-mhaeuser";
-      flake = false;
-    };
-    homebrew-netbirdio = {
-      url = "github:netbirdio/homebrew-tap";
-      flake = false;
-    };
-    homebrew-arthur-ficial = {
-      url = "github:Arthur-Ficial/homebrew-tap";
-      flake = false;
-    };
-    homebrew-augani = {
-      url = "github:Augani/homebrew-dory";
-      flake = false;
-    };
-    homebrew-tinycast = {
-      url = "github:abue-ammar/homebrew-tinycast";
-      flake = false;
-    };
-    homebrew-crmne = {
-      url = "github:crmne/homebrew-tap";
-      flake = false;
-    };
-    homebrew-anomalyco = {
-      url = "github:anomalyco/homebrew-tap";
-      flake = false;
-    };
-    brew-nix = {
-      url = "github:BatteredBunny/brew-nix";
-      inputs.nix-darwin.follows = "nix-darwin";
-      inputs.brew-api.follows = "brew-api";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    brew-api = {
-      url = "github:BatteredBunny/brew-api";
-      flake = false;
-    };
     disko = {
       url = "github:nix-community/disko/latest";
       inputs.nixpkgs.follows = "nixpkgs";

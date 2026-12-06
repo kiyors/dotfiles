@@ -51,9 +51,6 @@ myLib.mkHomeModule {
           ripgrep
           wordnet
           imagemagick
-          ghostscript
-          tectonic
-          mermaid-cli
           libiconv
         ]
         # Mason's servers (ts_ls, eslint, ...) run on Node.js and need tsc.

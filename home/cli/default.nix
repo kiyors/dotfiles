@@ -13,6 +13,7 @@ myLib.mkHomeModule {
     ./btop.nix
     ./eza.nix
     ./fastfetch.nix
+    ./leaf.nix
     ./nh.nix
     ./yazi.nix
     ./tmux.nix

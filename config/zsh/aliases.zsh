@@ -21,3 +21,9 @@ alias ls='eza --icons=always --color=auto --group-directories-first'
 alias ll='eza -lh --git --icons=always --group-directories-first'
 alias la='eza -a --icons=always --group-directories-first'
 alias tree='eza --tree --level=2 --icons=always --group-directories-first'
+
+# Leaf Markdown previewer & diff viewer
+alias md='leaf'
+alias mdw='leaf --watch'
+alias mdd='leaf --diff'
+alias mdf="fd -e md -e mdx | fzf --preview 'leaf --inline ansi:\$FZF_PREVIEW_COLUMNS {}'"
