@@ -1,14 +1,15 @@
 {
   myLib,
   config,
-  inputs,
   pkgs,
   lib,
   ...
 }:
 let
-  inherit (inputs) crucible;
-  inherit (pkgs.stdenv.hostPlatform) system;
+  isArm64 = lib.elem pkgs.stdenv.hostPlatform.system [
+    "aarch64-linux"
+    "aarch64-darwin"
+  ];
   cargo-plugins = with pkgs; [
     cargo-edit # cargo add/rm/upgrade
     cargo-shear # find unused deps, workspace-aware
@@ -25,31 +26,19 @@ myLib.mkHomeModule {
   name = "lang.rust";
   description = "Rust development environment";
   config = {
-    # blaze (indexable-inc/blaze): young experimental cargo-alternative,
-    # `blaze build`, alongside huacnlee/cargo (which keeps working; plain
-    # `cargo build` is NOT routed to blaze; blaze has no daemon). Needs a C
-    # compiler for linking. Upstream ships arm64-only binaries, so enable
-    # only there; `nixpkgs.blaze` is an unrelated C++ library.
-    programs.crucible.blaze = {
-      enable = lib.elem system [
-        "aarch64-linux"
-        "aarch64-darwin"
-      ];
-      extraPackages = [ pkgs.clang ];
-    };
-
     # Stable Rust from crucible, with huacnlee/cargo in place of stock cargo:
     # every project and worktree shares one build directory under
     # ~/.cargo/targets that the fork keeps under the `gc` limits below, so
     # there is no `target` to clean and no compiler cache to run beside it.
     # Projects with a rust-toolchain.toml get their own toolchain from their
     # dev shell.
+    #
+    # blaze = true adds indexable-inc/blaze (`blaze build`) alongside cargo on
+    # arm64 systems (skipped cleanly on x86_64-linux); clang is for linking.
     programs.crucible.rust = {
       enable = true;
-      package = crucible.lib.${system}.rust.toolchain {
-        # wasm-pack needs the wasm32 standard library next to the host one.
-        targets = [ "wasm32-unknown-unknown" ];
-      };
+      targets = [ "wasm32-unknown-unknown" ];
+      blaze = true;
 
       # C libraries a crate links against (openssl, libiconv) belong in the
       # project's dev shell: installed here they never reach pkg-config or
@@ -61,7 +50,8 @@ myLib.mkHomeModule {
           wasm-pack
           rustlings
         ]
-        ++ cargo-plugins;
+        ++ cargo-plugins
+        ++ lib.optional isArm64 pkgs.clang;
 
       # The fork's defaults allow 50 GiB of shared dependencies plus 50 GiB of
       # project builds, which is too much for a laptop disk.

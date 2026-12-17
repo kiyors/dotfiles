@@ -1,16 +1,11 @@
 {
   myLib,
   config,
-  inputs,
   pkgs,
-  lib,
   ...
 }:
 let
-  inherit (inputs) crucible;
-  inherit (pkgs.stdenv.hostPlatform) system;
   homeDir = config.home.homeDirectory;
-  npmGlobalDir = "${homeDir}/.npm";
   pnpmHomeDir = ".local/share/pnpm";
   pnpmHome = "${homeDir}/${pnpmHomeDir}";
 in
@@ -25,11 +20,10 @@ myLib.mkHomeModule {
     # build of the same major.
     programs.crucible.node = {
       enable = true;
-      package = crucible.lib.${system}.node.toolchain {
-        vitePlus = true;
-        version = "lts";
-        packageManager = "pnpm@12";
-      };
+      version = "lts";
+      vitePlus = true;
+      packageManager = "pnpm@12";
+      tsrs = true;
 
       extraPackages = with pkgs; [
         typescript
@@ -41,28 +35,14 @@ myLib.mkHomeModule {
 
       # PNPM_HOME, with $PNPM_HOME/bin (where pnpm 12 puts global bins) on PATH.
       pnpmHome = pnpmHomeDir;
+
+      # pnpm 12 reads settings from ~/.config/pnpm/config.yaml, not ~/.npmrc.
+      pnpmSettings.storeDir = "${pnpmHome}/store";
     };
 
-    home = {
-      sessionVariables = {
-        # Suppress experimental and diagnostic warnings (common in Node 24+ with pnpm)
-        NODE_OPTIONS = "--disable-warning=ExperimentalWarning --no-warnings";
-      };
-
-      # npm and pnpm need their global directories to exist before the first
-      # global install; neither creates the prefix itself.
-      activation.initNode = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        $DRY_RUN_CMD mkdir -p ${npmGlobalDir}/bin ${npmGlobalDir}/lib
-        $DRY_RUN_CMD mkdir -p ${pnpmHome}/bin
-      '';
-
-      file = {
-        # pnpm 12 reads settings from this YAML file, not ~/.npmrc. PNPM_HOME
-        # names the global root, so only the store has to be pinned.
-        ".config/pnpm/config.yaml".text = ''
-          storeDir: ${pnpmHome}/store
-        '';
-      };
+    home.sessionVariables = {
+      # Suppress experimental and diagnostic warnings (common in Node 24+ with pnpm)
+      NODE_OPTIONS = "--disable-warning=ExperimentalWarning --no-warnings";
     };
   };
 }

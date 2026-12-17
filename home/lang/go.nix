@@ -2,13 +2,8 @@
   myLib,
   config,
   pkgs,
-  lib,
   ...
 }:
-let
-  goPathDir = ".config/go";
-  goPath = "${config.home.homeDirectory}/${goPathDir}";
-in
 myLib.mkHomeModule {
   globalConfig = config;
   name = "lang.go";
@@ -27,12 +22,7 @@ myLib.mkHomeModule {
       ];
 
       # GOPATH, with its bin (`go install`) on PATH.
-      goPath = goPathDir;
+      goPath = ".config/go";
     };
-
-    # go install needs GOPATH/bin to exist.
-    home.activation.initGo = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      $DRY_RUN_CMD mkdir -p ${goPath}/bin
-    '';
   };
 }

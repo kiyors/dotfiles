@@ -1,4 +1,4 @@
-{ inputs, pkgs, ... }:
+{ inputs, ... }:
 {
   imports = [
     # One import for the whole directory: the module is an attrset, so
@@ -21,7 +21,5 @@
   # `crucible doctor` checks that the cargo and node on PATH are crucible's and
   # that nothing (rustup, a stale shell, a second pnpm) works against them.
   # The doctor-only build leaves out the network code `update` and `pin` need.
-  home.packages = [
-    inputs.crucible.packages.${pkgs.stdenv.hostPlatform.system}.crucible
-  ];
+  programs.crucible.cli.enable = true;
 }
