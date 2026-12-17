@@ -14,6 +14,8 @@
     ./lua.nix
     ./kotlin.nix
     ./java.nix
+    ./llvm.nix
+    ./lean.nix
   ];
 
   # `crucible doctor` checks that the cargo and node on PATH are crucible's and
