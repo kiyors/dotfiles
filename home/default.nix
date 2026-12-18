@@ -10,6 +10,7 @@
     ./git
     ./shell
     ./ghostty.nix
+    ./rex.nix
     ./impala.nix
     ./bluetui.nix
     ./hyprland.nix

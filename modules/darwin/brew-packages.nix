@@ -8,6 +8,7 @@
     "blip"
     # "bruno"
     "ghostty"
+    "rex-app"
     # "steam"
     # "raycast"
     "chatgpt"

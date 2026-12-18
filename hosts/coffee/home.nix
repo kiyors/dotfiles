@@ -65,6 +65,7 @@
   wm.aerospace.enable = true;
 
   terminal.ghostty.enable = true;
+  terminal.rex.enable = true;
 
   home = {
     username = "gaurav";
@@ -82,8 +83,9 @@
     ];
     sessionVariables = {
       XDG_CONFIG_HOME = "$HOME/.config";
-      TERM = "ghostty";
-      SHELL = "zsh";
+      # TERM is set by the terminal (Ghostty, Rex, tmux); pinning it here
+      # breaks terminals whose terminfo name differs, such as Rex.
+      SHELL = "/bin/zsh";
     };
     stateVersion = "26.11";
     sessionPath = [

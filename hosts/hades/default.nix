@@ -71,6 +71,8 @@
     users.gaurav = {
       isNormalUser = true;
       description = "gaurav server";
+      # Keep user services, including the Rex server, running after logout.
+      linger = true;
       extraGroups = [
         "networkmanager"
         "wheel"

@@ -10,6 +10,7 @@
   ];
 
   versionControl.git.enable = true;
+  terminal.rex.enable = true;
   cli.enable = true;
   cli.lazydocker.enable = true;
   cli.yazi.enable = true;

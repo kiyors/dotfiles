@@ -42,6 +42,7 @@
   network.impala.enable = true;
   network.bluetui.enable = true;
   terminal.ghostty.enable = true;
+  terminal.rex.enable = true;
 
   cli = {
     enable = true;
@@ -81,7 +82,8 @@
 
   home.sessionVariables = {
     XDG_CONFIG_HOME = "$HOME/.config";
-    TERM = "ghostty";
+    # TERM is set by the terminal (Ghostty, Rex, tmux); pinning it here
+    # breaks terminals whose terminfo name differs, such as Rex.
     SHELL = "${pkgs.zsh}/bin/zsh";
   };
 
