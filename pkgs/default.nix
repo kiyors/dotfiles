@@ -5,5 +5,6 @@
   glb-preview = pkgs.callPackage ./glb-preview.nix { };
   leaf = pkgs.callPackage ./leaf.nix { };
   nxnative = pkgs.callPackage ./nxnative.nix { };
+  swipeaerospace = pkgs.callPackage ./swipeaerospace.nix { };
   zuse = pkgs.callPackage ./zuse.nix { };
 }
