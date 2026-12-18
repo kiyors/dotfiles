@@ -6,6 +6,5 @@ pkgs: with pkgs; [
   comic-neue
   inter
   lato
-  (google-fonts.override { fonts = [ "Inter" ]; })
   nerd-fonts.jetbrains-mono
 ]
