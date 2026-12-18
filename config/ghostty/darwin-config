@@ -11,6 +11,10 @@ shell-integration-features = cursor,no-sudo,ssh-env,ssh-terminfo
 osc-color-report-format = 16-bit
 term = xterm-ghostty
 
+# Quick terminal
+quick-terminal-position = top
+quick-terminal-size = 40%
+
 # Clipboard Settings
 clipboard-read = allow
 clipboard-write = allow
@@ -58,6 +62,9 @@ macos-window-shadow = true
 macos-non-native-fullscreen = false
 macos-option-as-alt = true
 macos-icon = blueprint
+
+# Global shortcut; grant Ghostty Accessibility permission if macOS asks.
+keybind = global:ctrl+grave_accent=toggle_quick_terminal
 
 # Unbind alt+Number keys to allow them to be passed through to tmux
 keybind = alt+1=unbind

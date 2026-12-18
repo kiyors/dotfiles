@@ -7,9 +7,13 @@ confirm-close-surface = false
 quit-after-last-window-closed = false
 vt-kam-allowed = false
 shell-integration = detect
-shell-integration-features = cursor,no-sudo
+shell-integration-features = cursor,no-sudo,ssh-env,ssh-terminfo
 osc-color-report-format = 16-bit
 term = xterm-ghostty
+
+# Quick terminal
+quick-terminal-position = top
+quick-terminal-size = 40%
 
 # Clipboard Settings
 clipboard-read = allow
@@ -57,6 +61,8 @@ gtk-tabs-location = bottom
 gtk-wide-tabs = false
 # gtk-adwaita = false
 gtk-titlebar = false
+
+keybind = ctrl+grave_accent=toggle_quick_terminal
 
 # Unbind alt+Number keys to allow them to be passed through to tmux
 keybind = alt+1=unbind
