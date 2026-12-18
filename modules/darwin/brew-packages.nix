@@ -31,7 +31,7 @@
     # "google-drive"
     # "epic-games"
     "google-chrome"
-    # "brave-browser"
+    "brave-browser"
     # "helium-browser"
     # "keyboardcleantool"
     # "Augani/dory/dory"

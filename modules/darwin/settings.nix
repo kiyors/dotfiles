@@ -112,7 +112,7 @@ lib.mkModule {
         trackpad = {
           Clicking = true;
           TrackpadRightClick = true;
-          TrackpadThreeFingerDrag = true;
+          TrackpadThreeFingerDrag = false;
         };
         SoftwareUpdate.AutomaticallyInstallMacOSUpdates = false;
         menuExtraClock = {
