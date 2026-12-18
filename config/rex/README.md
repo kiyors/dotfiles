@@ -11,26 +11,32 @@ the configuration is split by concern:
 | File | Purpose |
 | --- | --- |
 | `init.lua` | Loads the other files, in order. |
-| `keys.lua` | Key sequences and shortcuts. |
+| `keys.lua` | Key sequences and declarative shortcuts. |
 | `modes.lua` | Modal key tables, such as resize mode. |
-| `actions.lua` | Custom Lua actions. |
+| `navigation.lua` | Foreground-aware `Ctrl+H/J/K/L` pane navigation and TUI pass-through. |
+| `actions.lua` | Custom Lua actions (`float_minimize_restore`). |
+| `sessions.lua` | Session finder/creator action (`find_session` on `Alt+F`). |
+| `url.lua` | Configures `rex-fzf-url` (`Cmd+Y` to open/copy URLs from scrollback). |
 | `hosts.lua` | Other Rex servers declared from this repository. Empty until you add endpoints. |
 | `resume.lua` | Changes to Rex's built-in program-resume rules. Adds an SSH resume rule; see the comments for the other examples. |
+| `catppuccin-mocha` | Ghostty-format color theme imported into Rex.app (`rex -C <client> do client.theme.import path=...`). |
 
 The active files only describe changes on top of the client defaults. See
 `defaults.md` for the stock shortcuts. `hosts.lua` starts as commented
 examples; add hosts when the endpoints exist. `resume.lua` keeps Rex's
 built-in rules and adds one SSH rule. Keymaps, modes, actions, hosts, and
-resume rules are the surfaces Rex exposes to Lua; appearance and notification
-settings stay in the app.
+resume rules are the surfaces Rex exposes to Lua; appearance, theme, and
+icon settings live in the Rex app (`client.theme.import`, `client.setting.*`).
 
-The Ctrl+A layer includes `Ctrl+A g` for the dotfiles repository.
-`Ctrl+A m` minimizes the focused floating pane, or restores a hidden one;
-with several hidden floats it opens a picker. Tiled panes are never touched.
+`Ctrl+A m` minimizes a floating pane, restores a hidden one (opening a picker
+when several are hidden), or opens a new floating pane if none exist. Tiled
+panes are never minimized. `Cmd+Y` opens `rex-fzf-url` (`fzf_url`) to open
+(`Enter`) or copy (`Ctrl+Y`) URLs from scrollback.
 
-Rex is used directly, not as a tmux client: there is no tmux or sesh action
-or keybinding here. The tmux/sesh setup elsewhere in the dotfiles is
-independent of Rex.
+Rex is used directly, not as a tmux client: there is no tmux dependency here.
+`Alt+S` uses Rex's built-in `session.switch`, and `Alt+F` (`find_session`)
+reads `~/.config/sesh/sesh.toml`, `zoxide`, and `~` to open or create native
+Rex sessions.
 
 ## Ownership
 

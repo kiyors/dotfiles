@@ -1,0 +1,9 @@
+---
+base: lua51
+globals:
+  hl:
+    any: true
+  rex:
+    any: true
+  vim:
+    any: true

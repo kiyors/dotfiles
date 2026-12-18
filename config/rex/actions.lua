@@ -3,29 +3,8 @@
 -- Actions defined here appear in the command palette and can be bound to keys
 -- or run with `rex do <name>`. They run on the server that loaded this file.
 
-rex.action({
-  name = "open_dotfiles",
-  title = "Open Dotfiles",
-  description = "Open a new tab in ~/dotfiles.",
-  category = "Personal",
-  keywords = "dotfiles nix config repository",
-  run = function()
-    local home = os.getenv("HOME")
-    local window, err = rex.session.new_window({
-      window_label = "Dotfiles",
-      layout = rex.layout.block({
-        flavor = "com.superlogical.terminal.shell",
-        options = { cwd = home .. "/dotfiles" },
-      }),
-    })
-    if err ~= nil then
-      error(err, 0)
-    end
-    return { window_id = window.window_id }
-  end,
-})
-
--- Minimize the focused floating pane, or restore a hidden one.
+-- Minimize the focused (or visible) floating pane, restore a hidden one, or
+-- open a new floating pane if none exist in the active tab.
 --
 -- Adapted from omerxx's tmux_minimize_restore, using rex.ui.pick instead of
 -- an external fzf popup. Tiled panes are never minimized. With several hidden
@@ -33,7 +12,7 @@ rex.action({
 rex.action({
   name = "float_minimize_restore",
   title = "Minimize or Restore Floating Pane",
-  description = "Minimize the focused float, or restore a minimized one.",
+  description = "Minimize a floating pane, restore a minimized one, or open a new float.",
   category = "Panes",
   keywords = "float floating minimize restore scratchpad",
   run = function(ctx)
@@ -66,29 +45,57 @@ rex.action({
     end
 
     local focused = ctx.block_id or window.focused_block_id
+    local has_visible_tiled = false
+    local visible_floats = {}
     local hidden = {}
+    local focused_float
+
     for _, layer in ipairs(window.layers or {}) do
-      if layer.kind == "floating" then
+      if layer.kind == "tiled" then
+        if #(layer.blocks or {}) > 0 then
+          has_visible_tiled = true
+        end
+      elseif layer.kind == "floating" then
         if layer.state == "minimized" then
           hidden[#hidden + 1] = layer
-        elseif focused ~= nil then
-          for _, block in ipairs(layer.blocks or {}) do
-            if block.block_id == focused then
-              local result, set_err = rex.session.set_layer_state({
-                session_id = ctx.session_id,
-                layer_id = layer.layer_id,
-                state = "minimized",
-              })
-              if result == nil then
-                error(set_err, 0)
+        else
+          visible_floats[#visible_floats + 1] = layer
+          if focused ~= nil and focused_float == nil then
+            for _, block in ipairs(layer.blocks or {}) do
+              if block.block_id == focused then
+                focused_float = layer
+                break
               end
-              return result
             end
           end
         end
       end
     end
+
+    local function minimize_layer(layer)
+      if not has_visible_tiled and #visible_floats <= 1 then
+        error("Cannot minimize the only visible pane in this tab", 0)
+      end
+      local result, set_err = rex.session.set_layer_state({
+        session_id = ctx.session_id,
+        layer_id = layer.layer_id,
+        state = "minimized",
+      })
+      if result == nil then
+        error(set_err, 0)
+      end
+      return result
+    end
+
+    if focused_float ~= nil then
+      return minimize_layer(focused_float)
+    end
+
     if #hidden == 0 then
+      if #visible_floats > 0 then
+        return minimize_layer(visible_floats[#visible_floats])
+      end
+      pcall(rex.client.queue, "pane.new_floating")
       return nil
     end
 
@@ -108,10 +115,11 @@ rex.action({
           id = candidate.layer_id,
           title = title,
           subtitle = "Minimized floating pane " .. index,
+          icon = "terminal",
         }
       end
 
-      local layer_id, why = rex.ui.pick({
+      local layer_id, why, detail = rex.ui.pick({
         title = "Restore floating pane",
         items = items,
       })
@@ -119,7 +127,7 @@ rex.action({
         if why == "cancelled" or why == "timeout" then
           return nil
         end
-        error("float picker: " .. tostring(why), 0)
+        error("float picker: " .. tostring(why) .. (detail and (": " .. detail) or ""), 0)
       end
 
       layer = nil

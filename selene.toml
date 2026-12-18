@@ -1,7 +1,4 @@
-std = "vim"
-
-[globals]
-hl = {}
+std = "dotfiles"
 
 [lints]
 mixed_table = "allow"
