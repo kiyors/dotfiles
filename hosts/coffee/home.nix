@@ -11,6 +11,7 @@
     glb-preview
     rayburst
     zuse
+    nxnative
   ];
 
   imports = [

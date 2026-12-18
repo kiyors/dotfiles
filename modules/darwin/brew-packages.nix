@@ -59,6 +59,7 @@
     "docker-compose"
     "docker-credential-helper"
     "tree-sitter-cli"
+    "xcodegen"
     # "netbirdio/tap/netbird"
     # "Arthur-Ficial/tap/apfel"
   ];
