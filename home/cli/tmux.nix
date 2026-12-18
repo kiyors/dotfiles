@@ -17,15 +17,11 @@ myLib.mkHomeModule {
     ];
     programs.tmux = {
       enable = true;
-      plugins = with pkgs.tmuxPlugins; [
-        sessionist
-      ];
     };
 
     # HM 26.11's programs.tmux writes xdg.configFile."tmux/tmux.conf", which
     # conflicts with the symlinked directory below. Disable it so our
-    # dotfiles-managed tmux.conf wins. Source the sessionist plugin manually
-    # (or via TPM) from within tmux.conf.
+    # dotfiles-managed tmux.conf wins. TPM manages the plugins from there.
     xdg.configFile."tmux/tmux.conf".enable = lib.mkForce false;
 
     home.file.".config/tmux".source =
