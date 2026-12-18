@@ -114,7 +114,7 @@ outer.top        = 5
 # See: https://nikitabobko.github.io/AeroSpace/commands#exec-and-forget
 # You can uncomment the following lines to open up terminal with alt + enter shortcut
 # (like in i3)
-alt-enter = [ 'workspace 3', 'exec-and-forget open -n -a "Ghostty"' ]
+alt-enter = [ 'workspace 3', 'exec-and-forget open -n -a "rex"' ]
 
 # Closes only the focused window (and quits the application if it was the last window)
 alt-shift-q = 'close --quit-if-last-window'

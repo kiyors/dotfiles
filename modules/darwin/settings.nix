@@ -99,6 +99,7 @@ lib.mkModule {
           persistent-apps = [
             "/System/Applications/Apps.app"
             "/Applications/Spotify.app"
+            "/Applications/Rex.app"
             "/Applications/Ghostty.app"
             "/Applications/Google Chrome.app"
             "/Applications/WhatsApp.app"
