@@ -77,6 +77,20 @@
     "zig": true,
     "markdown-oxide": true,
   },
+  "lsp": {
+    "nixd": {
+      "settings": {
+        "nixd": {
+          "formatting": {
+            "command": ["nixfmt"]
+          },
+          "nixpkgs": {
+            "expr": "import <nixpkgs> { }"
+          }
+        }
+      }
+    }
+  },
   "languages": {
     "Nix": {
       "language_servers": ["nixd", "!nil"],

@@ -26,6 +26,8 @@
     node.enable = true;
     python.enable = true;
     lua.enable = true;
+    lean.enable = true;
+    llvm.enable = true;
   };
 
   editors = {
