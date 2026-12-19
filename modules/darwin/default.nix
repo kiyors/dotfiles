@@ -14,6 +14,7 @@
     ./fonts.nix
     ./determinateNix.nix
     ./nix.nix
+    ./usb-android-tethering.nix
     ./zombie-reaper.nix
   ];
 }

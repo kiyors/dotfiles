@@ -45,6 +45,16 @@ for i = 1, 9 do
   rex.bind("alt+" .. i, "client.tab.goto", { index = i })
 end
 
+-- Instant pane resizing (tmux's Alt+h/j/k/l) and pane moving (Ctrl+Alt+h/j/k/l).
+for key, dir in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
+  rex.bind("alt+" .. key, "pane.resize", { direction = dir })
+  rex.bind("ctrl+alt+" .. key, "pane.move", { direction = dir })
+end
+
+-- Git repo root session jump (replaces tmux `sesh connect --root`).
+rex.bind(leader .. ">g", "open_repo_root_session")
+rex.bind(leader .. ">t", "new_template_session")
+
 -- Configuration reload.
 rex.bind(leader .. ">ctrl+r", "client.config.reload")
 rex.bind(leader .. ">shift+r", "client.config.reload")

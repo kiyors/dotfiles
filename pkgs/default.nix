@@ -5,6 +5,8 @@
   glb-preview = pkgs.callPackage ./glb-preview.nix { };
   leaf = pkgs.callPackage ./leaf.nix { };
   nxnative = pkgs.callPackage ./nxnative.nix { };
+  sesh = pkgs.callPackage ./sesh.nix { };
   swipeaerospace = pkgs.callPackage ./swipeaerospace.nix { };
+  usb-android-tethering = pkgs.callPackage ./usb-android-tethering.nix { };
   zuse = pkgs.callPackage ./zuse.nix { };
 }

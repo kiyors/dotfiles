@@ -35,9 +35,9 @@
 
   cli = {
     enable = true;
-    tmux.enable = true;
-    herdr.enable = false;
-    lazydocker.enable = true;
+    tmux.enable = false;
+    # herdr.enable = false;
+    # lazydocker.enable = true;
   };
 
   shell = {

@@ -1,0 +1,180 @@
+-- Shared helpers for Rex Lua modules.
+
+local M = {}
+
+function M.trim(s)
+  return (s:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+function M.normalize_path(path, home)
+  local p = M.trim(path or "")
+  if home ~= "" then
+    if p == "~" then
+      p = home
+    elseif p:sub(1, 2) == "~/" then
+      p = home .. p:sub(2)
+    end
+  end
+  if #p > 1 then
+    p = p:gsub("/+$", "")
+  end
+  return p
+end
+
+function M.display_path(path, home)
+  if home ~= "" then
+    if path == home then
+      return "~"
+    end
+    if path:sub(1, #home + 1) == home .. "/" then
+      return "~" .. path:sub(#home + 1)
+    end
+  end
+  return path
+end
+
+function M.label_for_path(path, home)
+  local rel = M.display_path(path, home)
+  if rel == "~" then
+    return "home"
+  end
+  if rel:sub(1, 2) == "~/" then
+    rel = rel:sub(3)
+  end
+  local parts = {}
+  for part in rel:gmatch("[^/]+") do
+    parts[#parts + 1] = part
+  end
+  if #parts >= 2 then
+    return parts[#parts - 1] .. "/" .. parts[#parts]
+  end
+  return parts[1] or path
+end
+
+function M.resolve_executable(name, home)
+  local user = os.getenv("USER") or ""
+  local candidates = {}
+  if user ~= "" then
+    candidates[#candidates + 1] = "/etc/profiles/per-user/" .. user .. "/bin/" .. name
+  end
+  if home ~= "" then
+    candidates[#candidates + 1] = home .. "/.nix-profile/bin/" .. name
+  end
+  candidates[#candidates + 1] = "/run/current-system/sw/bin/" .. name
+  candidates[#candidates + 1] = "/opt/homebrew/bin/" .. name
+  candidates[#candidates + 1] = "/opt/nanobrew/prefix/bin/" .. name
+  candidates[#candidates + 1] = "/usr/local/bin/" .. name
+
+  for _, path in ipairs(candidates) do
+    local f = io.open(path, "rb")
+    if f ~= nil then
+      f:close()
+      return path
+    end
+  end
+  return name
+end
+
+function M.exec_lines(argv)
+  local handle = rex.exec.start(argv)
+  if handle == nil then
+    return {}
+  end
+  local res = handle:wait()
+  if res == nil or not res.ok or res.stdout == nil then
+    return {}
+  end
+  local lines = {}
+  for line in res.stdout:gmatch("[^\r\n]+") do
+    local trimmed = M.trim(line)
+    if trimmed ~= "" then
+      lines[#lines + 1] = trimmed
+    end
+  end
+  return lines
+end
+
+function M.decode_file_url(raw)
+  local path = raw:match("^file://[^/]*(/.*)$")
+  if path ~= nil then
+    return (path:gsub("%%(%x%x)", function(hex)
+      return string.char(tonumber(hex, 16))
+    end))
+  end
+  return raw
+end
+
+function M.active_block_cwd(ctx, home)
+  if ctx.block_id ~= nil then
+    local pwd = rex.block.call("com.superlogical.terminal", "pwd", {
+      block_id = ctx.block_id,
+    })
+    if pwd ~= nil and type(pwd.pwd) == "string" and pwd.pwd ~= "" then
+      return M.normalize_path(M.decode_file_url(pwd.pwd), home)
+    end
+
+    local proc = rex.block.call("com.superlogical.terminal", "process", {
+      block_id = ctx.block_id,
+    })
+    local fg_cwd = proc and proc.foreground and proc.foreground.cwd
+    if type(fg_cwd) == "string" and fg_cwd ~= "" then
+      return M.normalize_path(fg_cwd, home)
+    end
+  end
+  return home ~= "" and home or nil
+end
+
+function M.shell_block(cwd, command, home)
+  local opts = {}
+  if cwd ~= nil and cwd ~= "" then
+    opts.cwd = cwd
+  end
+  if command ~= nil and #command > 0 then
+    local resolved = { M.resolve_executable(command[1], home or "") }
+    for i = 2, #command do
+      resolved[i] = command[i]
+    end
+    opts.command = resolved
+  end
+  return rex.layout.block({
+    flavor = "com.superlogical.terminal.shell",
+    options = next(opts) ~= nil and opts or nil,
+  })
+end
+
+function M.select_or_create_session(label, cwd, initial_windows, known_id)
+  local existing_id = known_id
+  if existing_id == nil then
+    local session_list, list_err = rex.call("session.list")
+    if session_list == nil then
+      error(list_err, 0)
+    end
+    for _, s in ipairs(session_list.sessions or {}) do
+      if s.label == label then
+        existing_id = s.session_id
+        break
+      end
+    end
+  end
+
+  if existing_id ~= nil then
+    rex.client.queue("session.select", { session_id = existing_id })
+    return { session_id = existing_id, created = false }
+  end
+
+  local windows = initial_windows or {
+    { layout = M.shell_block(cwd) },
+  }
+  local created, create_err = rex.call("session.create", {
+    label = label,
+    initial_windows = windows,
+  })
+  if created == nil then
+    error(create_err, 0)
+  end
+
+  rex.client.queue("session.select", { session_id = created.session_id })
+  return { session_id = created.session_id, created = true }
+end
+
+return M

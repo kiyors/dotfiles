@@ -15,7 +15,9 @@ the configuration is split by concern:
 | `modes.lua` | Modal key tables, such as resize mode. |
 | `navigation.lua` | Foreground-aware `Ctrl+H/J/K/L` pane navigation and TUI pass-through. |
 | `actions.lua` | Custom Lua actions (`float_minimize_restore`). |
-| `sessions.lua` | Session finder/creator action (`find_session` on `Alt+F`). |
+| `util.lua` | Shared path, executable, block-cwd, and session helpers. |
+| `sessions.lua` | Session finder/creator (`find_session` on `Alt+F`) and repo-root jump (`open_repo_root_session` on `Ctrl+A g`). |
+| `templates.lua` | Layout template sessions (`new_template_session` on `Ctrl+A t`, ported from tmuxinator templates). |
 | `url.lua` | Configures `rex-fzf-url` (`Cmd+Y` to open/copy URLs from scrollback). |
 | `hosts.lua` | Other Rex servers declared from this repository. Empty until you add endpoints. |
 | `resume.lua` | Changes to Rex's built-in program-resume rules. Adds an SSH resume rule; see the comments for the other examples. |

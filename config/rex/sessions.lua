@@ -1,99 +1,18 @@
--- Session finder and creator (inspired by sesh / zoxide).
+-- Session finder and repo-root jumper (inspired by sesh / zoxide).
 --
--- Collects directories from ~/.config/sesh/sesh.toml, zoxide, and ~ via fd,
+-- Collects directories from ~/.config/sesh/sesh.toml (falling back to the
+-- inline favorites when sesh isn't installed), zoxide, and ~ via fd, then
 -- switches to an existing matching Rex session or creates a new one there.
 
-local function trim(s)
-  return (s:gsub("^%s+", ""):gsub("%s+$", ""))
-end
+local util = require("util")
 
-local function normalize_path(path, home)
-  local p = trim(path or "")
-  if home ~= "" then
-    if p == "~" then
-      p = home
-    elseif p:sub(1, 2) == "~/" then
-      p = home .. p:sub(2)
-    end
-  end
-  if #p > 1 then
-    p = p:gsub("/+$", "")
-  end
-  return p
-end
-
-local function display_path(path, home)
-  if home ~= "" then
-    if path == home then
-      return "~"
-    end
-    if path:sub(1, #home + 1) == home .. "/" then
-      return "~" .. path:sub(#home + 1)
-    end
-  end
-  return path
-end
-
-local function label_for_path(path, home)
-  local rel = display_path(path, home)
-  if rel == "~" then
-    return "home"
-  end
-  if rel:sub(1, 2) == "~/" then
-    rel = rel:sub(3)
-  end
-  local parts = {}
-  for part in rel:gmatch("[^/]+") do
-    parts[#parts + 1] = part
-  end
-  if #parts >= 2 then
-    return parts[#parts - 1] .. "/" .. parts[#parts]
-  end
-  return parts[1] or path
-end
-
-local function resolve_executable(name, home)
-  local user = os.getenv("USER") or ""
-  local candidates = {}
-  if user ~= "" then
-    candidates[#candidates + 1] = "/etc/profiles/per-user/" .. user .. "/bin/" .. name
-  end
-  if home ~= "" then
-    candidates[#candidates + 1] = home .. "/.nix-profile/bin/" .. name
-  end
-  candidates[#candidates + 1] = "/run/current-system/sw/bin/" .. name
-  candidates[#candidates + 1] = "/opt/homebrew/bin/" .. name
-  candidates[#candidates + 1] = "/opt/nanobrew/prefix/bin/" .. name
-  candidates[#candidates + 1] = "/usr/local/bin/" .. name
-
-  for _, path in ipairs(candidates) do
-    local f = io.open(path, "rb")
-    if f ~= nil then
-      f:close()
-      return path
-    end
-  end
-  return name
-end
-
-local function exec_lines(argv)
-  local handle = rex.exec.start(argv)
-  if handle == nil then
-    return {}
-  end
-  local res = handle:wait()
-  if res == nil or not res.ok or res.stdout == nil then
-    return {}
-  end
-  local lines = {}
-  for line in res.stdout:gmatch("[^\r\n]+") do
-    local trimmed = trim(line)
-    if trimmed ~= "" then
-      lines[#lines + 1] = trimmed
-    end
-  end
-  return lines
-end
+local default_sessions = {
+  { name = "dotfiles", path = "~/dotfiles" },
+  { name = "dotfiles/nvim", path = "~/dotfiles/config/nvim" },
+  { name = "Downloads", path = "~/Downloads" },
+  { name = "Documents", path = "~/Documents" },
+  { name = "workspace", path = "~/workspace" },
+}
 
 local function read_sesh_sessions(home)
   if home == "" then
@@ -107,7 +26,7 @@ local function read_sesh_sessions(home)
   local entries = {}
   local current = nil
   for raw in f:lines() do
-    local line = trim(raw:gsub("#.*$", ""))
+    local line = util.trim(raw:gsub("#.*$", ""))
     if line ~= "" then
       if line == "[[session]]" then
         if current ~= nil and current.path ~= nil then
@@ -124,7 +43,7 @@ local function read_sesh_sessions(home)
         if key == "name" then
           current.name = val
         elseif key == "path" then
-          current.path = normalize_path(val, home)
+          current.path = util.normalize_path(val, home)
         end
       end
     end
@@ -165,23 +84,22 @@ rex.action({
       if #items >= max_items then
         return
       end
-      local norm = normalize_path(path, home)
+      local norm = util.normalize_path(path, home)
       if norm == "" or seen_paths[norm] then
         return
       end
       seen_paths[norm] = true
 
-      local session_label = (label ~= nil and label ~= "") and label or label_for_path(norm, home)
+      local session_label = (label ~= nil and label ~= "") and label or util.label_for_path(norm, home)
       local existing_id = sessions_by_label[session_label]
       local id = "dir:" .. norm
-      local item = {
+      items[#items + 1] = {
         id = id,
         title = session_label,
-        subtitle = display_path(norm, home),
+        subtitle = util.display_path(norm, home),
         icon = existing_id ~= nil and "terminal" or "folder",
         detail = existing_id ~= nil and "active" or source,
       }
-      items[#items + 1] = item
       by_id[id] = {
         label = session_label,
         path = norm,
@@ -189,18 +107,27 @@ rex.action({
       }
     end
 
-    for _, entry in ipairs(read_sesh_sessions(home)) do
+    local config_entries = read_sesh_sessions(home)
+    if #config_entries == 0 then
+      for _, entry in ipairs(default_sessions) do
+        config_entries[#config_entries + 1] = {
+          name = entry.name,
+          path = util.normalize_path(entry.path, home),
+        }
+      end
+    end
+    for _, entry in ipairs(config_entries) do
       add_entry(entry.path, entry.name, "config")
     end
 
-    local zoxide_bin = resolve_executable("zoxide", home)
-    for _, dir in ipairs(exec_lines({ zoxide_bin, "query", "-l" })) do
+    local zoxide_bin = util.resolve_executable("zoxide", home)
+    for _, dir in ipairs(util.exec_lines({ zoxide_bin, "query", "-l" })) do
       add_entry(dir, nil, "zoxide")
     end
 
     if home ~= "" and #items < max_items then
-      local fd_bin = resolve_executable("fd", home)
-      for _, dir in ipairs(exec_lines({ fd_bin, "-d", "2", "-t", "d", "-E", "Library", ".", home })) do
+      local fd_bin = util.resolve_executable("fd", home)
+      for _, dir in ipairs(util.exec_lines({ fd_bin, "-d", "2", "-t", "d", "-E", "Library", ".", home })) do
         add_entry(dir, nil, "dir")
       end
     end
@@ -229,13 +156,13 @@ rex.action({
       existing_id = chosen.session_id
     else
       local raw_text = type(picked) == "table" and picked.text or picked
-      local text = trim(type(raw_text) == "string" and raw_text or "")
+      local text = util.trim(type(raw_text) == "string" and raw_text or "")
       if text == "" then
         return nil
       end
       if text:sub(1, 1) == "/" or text:sub(1, 2) == "~/" or text == "~" then
-        target_cwd = normalize_path(text, home)
-        target_label = label_for_path(target_cwd, home)
+        target_cwd = util.normalize_path(text, home)
+        target_label = util.label_for_path(target_cwd, home)
       else
         target_label = text
         target_cwd = home ~= "" and home or nil
@@ -243,28 +170,28 @@ rex.action({
       existing_id = sessions_by_label[target_label]
     end
 
-    if existing_id ~= nil then
-      rex.client.queue("session.select", { session_id = existing_id })
-      return { session_id = existing_id, created = false }
-    end
+    return util.select_or_create_session(target_label, target_cwd, nil, existing_id)
+  end,
+})
 
-    local block_opts = target_cwd ~= nil and { cwd = target_cwd } or nil
-    local created, create_err = rex.call("session.create", {
-      label = target_label,
-      initial_windows = {
-        {
-          layout = rex.layout.block({
-            flavor = "com.superlogical.terminal.shell",
-            options = block_opts,
-          }),
-        },
-      },
-    })
-    if created == nil then
-      error(create_err, 0)
+rex.action({
+  name = "open_repo_root_session",
+  title = "Open Git Repo Root Session",
+  description = "Switch to or create a Rex session at the active pane's git repository root.",
+  category = "Sessions",
+  keywords = "git repo root worktree session sesh",
+  run = function(ctx)
+    local home = os.getenv("HOME") or ""
+    local cwd = util.active_block_cwd(ctx, home)
+    if cwd == nil then
+      error("Could not determine active pane directory", 0)
     end
-
-    rex.client.queue("session.select", { session_id = created.session_id })
-    return { session_id = created.session_id, created = true }
+    local git_bin = util.resolve_executable("git", home)
+    local lines = util.exec_lines({ git_bin, "-C", cwd, "rev-parse", "--show-toplevel" })
+    if #lines == 0 then
+      error("Not inside a git repository: " .. util.display_path(cwd, home), 0)
+    end
+    local root = util.normalize_path(lines[1], home)
+    return util.select_or_create_session(util.label_for_path(root, home), root)
   end,
 })

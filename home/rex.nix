@@ -20,7 +20,9 @@ let
     "navigation.lua"
     "resume.lua"
     "sessions.lua"
+    "templates.lua"
     "url.lua"
+    "util.lua"
   ];
 
   rexFzfUrlSrc = pkgs.fetchFromGitHub {

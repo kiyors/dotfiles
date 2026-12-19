@@ -32,6 +32,7 @@
       nanobrew.enable = true;
       settings.enable = true;
       packages.enable = true;
+      usb-android-tethering.enable = true;
       fonts.enable = true;
       determinateNix.enable = true;
     };

@@ -32,6 +32,7 @@
     # "epic-games"
     "google-chrome"
     "brave-browser"
+    "android-file-transfer"
     # "helium-browser"
     # "keyboardcleantool"
     # "Augani/dory/dory"
