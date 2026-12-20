@@ -7,16 +7,16 @@
 
 let
   pname = "leaf";
-  version = "1.29.3";
+  version = "1.29.4";
 
   sources = {
     "x86_64-linux" = {
       url = "https://github.com/RivoLink/leaf/releases/download/${version}/leaf-linux-x86_64";
-      sha256 = "sha256-QDfL5pokggkhrVbyxDWVxSVj7Ff/zoDpuc9T0uLEDPc=";
+      sha256 = "sha256-u2YVna2XkGHsJw3Gk//PRRKf53FDD00+ShgD7snh8qk=";
     };
     "aarch64-darwin" = {
       url = "https://github.com/RivoLink/leaf/releases/download/${version}/leaf-macos-arm64";
-      sha256 = "sha256-bfffpwqXMVz/ArIMvsPt1PQOohiNAu4ClIISv/Uq4a8=";
+      sha256 = "sha256-zTa6M6p22gUFZcBL6Z2ViJToQszAsbgkjgGlORjtTXg=";
     };
   };
 

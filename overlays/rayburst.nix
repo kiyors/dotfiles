@@ -2,25 +2,25 @@ final: prev:
 let
   rayburst = (prev.rayburst or prev.motrix-next).overrideAttrs (oldAttrs: rec {
     pname = "rayburst";
-    version = "4.1.3";
+    version = "4.1.4";
 
     src = prev.fetchFromGitHub {
       owner = "AnInsomniacy";
       repo = "rayburst";
       tag = "v${version}";
-      hash = "sha256-Md0NOlT0cNcY0pToEaXVpHa/DdhcjbTwhYJB432Geyw=";
+      hash = "sha256-TfGCkAsvYO7ifgJopWwlVMZEy7/OWmju0J8dN5oEl2A=";
     };
 
     cargoDeps = prev.rustPlatform.fetchCargoVendor {
       inherit src;
       sourceRoot = "${src.name}/${oldAttrs.cargoRoot}";
-      hash = "sha256-NJnlI/Br4h/ch0+qU7Ei2xHUtxrKQt+Kq3CjaIfW7Nw=";
+      hash = "sha256-3dQPaBmnNoT90u7e2vRblsiujrOL70zryl1EEE2vFcM=";
     };
 
     pnpmDeps = prev.fetchPnpmDeps {
       inherit pname version src;
       pnpm = prev.pnpm_11;
-      hash = "sha256-S7xM5GLxQahOk1Mpter2kCkSxyntfN1tEexGJSRjhLE=";
+      hash = "sha256-azHfgUByBqAecTGd9TJYUcUwKP2FF/sgUhmwaeK5EA0=";
       fetcherVersion = 4;
     };
 
