@@ -1,8 +1,9 @@
 -- Session finder and repo-root jumper (inspired by sesh / zoxide).
 --
 -- Collects directories from ~/.config/sesh/sesh.toml (falling back to the
--- inline favorites when sesh isn't installed), zoxide, and ~ via fd, then
--- switches to an existing matching Rex session or creates a new one there.
+-- inline favorites when sesh isn't installed), zoxide, and ~ via fd, plus git
+-- repository roots and active Rex sessions, then switches to an existing
+-- matching Rex session or creates a new one there.
 
 local util = require("util")
 
@@ -14,11 +15,28 @@ local default_sessions = {
   { name = "workspace", path = "~/workspace" },
 }
 
-local function read_sesh_sessions(home)
+local function sesh_config_paths(home)
+  local paths = {}
   if home == "" then
-    return {}
+    return paths
   end
-  local f = io.open(home .. "/.config/sesh/sesh.toml", "r")
+  local xdg_config = os.getenv("XDG_CONFIG_HOME")
+  if xdg_config ~= nil and xdg_config ~= "" then
+    paths[#paths + 1] = xdg_config .. "/sesh/sesh.toml"
+  end
+  paths[#paths + 1] = home .. "/.config/sesh/sesh.toml"
+  paths[#paths + 1] = home .. "/dotfiles/config/sesh/sesh.toml"
+  return paths
+end
+
+local function read_sesh_sessions(home)
+  local f = nil
+  for _, path in ipairs(sesh_config_paths(home)) do
+    f = io.open(path, "r")
+    if f ~= nil then
+      break
+    end
+  end
   if f == nil then
     return {}
   end
@@ -78,7 +96,8 @@ rex.action({
     local items = {}
     local by_id = {}
     local seen_paths = {}
-    local max_items = 100
+    local covered_sessions = {}
+    local max_items = 500
 
     local function add_entry(path, label, source)
       if #items >= max_items then
@@ -92,6 +111,9 @@ rex.action({
 
       local session_label = (label ~= nil and label ~= "") and label or util.label_for_path(norm, home)
       local existing_id = sessions_by_label[session_label]
+      if existing_id ~= nil then
+        covered_sessions[existing_id] = true
+      end
       local id = "dir:" .. norm
       items[#items + 1] = {
         id = id,
@@ -121,7 +143,12 @@ rex.action({
     end
 
     local zoxide_bin = util.resolve_executable("zoxide", home)
-    for _, dir in ipairs(util.exec_lines({ zoxide_bin, "query", "-l" })) do
+    local zoxide_data_dir = util.zoxide_data_dir(home)
+    local zoxide_opts = nil
+    if zoxide_data_dir ~= nil then
+      zoxide_opts = { env = { _ZO_DATA_DIR = zoxide_data_dir } }
+    end
+    for _, dir in ipairs(util.exec_lines({ zoxide_bin, "query", "-l" }, zoxide_opts)) do
       add_entry(dir, nil, "zoxide")
     end
 
@@ -130,6 +157,62 @@ rex.action({
       for _, dir in ipairs(util.exec_lines({ fd_bin, "-d", "2", "-t", "d", "-E", "Library", ".", home })) do
         add_entry(dir, nil, "dir")
       end
+
+      -- Project folders often sit one level deeper (personal/projects/<name>).
+      -- Add git repo roots without flooding the list with their subfolders.
+      for _, git_marker in ipairs(util.exec_lines({
+        fd_bin,
+        "-H",
+        "-d",
+        "4",
+        "-t",
+        "d",
+        "-E",
+        "Library",
+        "--prune",
+        "^\\.git$",
+        home,
+      })) do
+        local marker = util.normalize_path(git_marker, home)
+        local repo = marker:match("^(.*)/%.git$")
+        if repo ~= nil then
+          local rel = util.display_path(repo, home)
+          local hidden = false
+          for part in rel:gmatch("[^/]+") do
+            if part:sub(1, 1) == "." then
+              hidden = true
+              break
+            end
+          end
+          if not hidden then
+            add_entry(repo, nil, "repo")
+          end
+        end
+      end
+    end
+
+    -- Existing sessions with custom labels (or directories not in the scan)
+    -- still belong in the picker.
+    local active_entries = {}
+    for _, s in ipairs(session_list.sessions or {}) do
+      if s.label ~= nil and s.label ~= "" and s.session_id ~= nil and not covered_sessions[s.session_id] then
+        local id = "session:" .. s.session_id
+        active_entries[#active_entries + 1] = {
+          id = id,
+          title = s.label,
+          subtitle = "Active session",
+          icon = "terminal",
+          detail = "active",
+        }
+        by_id[id] = {
+          label = s.label,
+          path = nil,
+          session_id = s.session_id,
+        }
+      end
+    end
+    for i = #active_entries, 1, -1 do
+      table.insert(items, 1, active_entries[i])
     end
 
     local picked, why, detail = rex.ui.pick({

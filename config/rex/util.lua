@@ -75,8 +75,29 @@ function M.resolve_executable(name, home)
   return name
 end
 
-function M.exec_lines(argv)
-  local handle = rex.exec.start(argv)
+-- zoxide reads _ZO_DATA_DIR, but Rex's server does not inherit shell exports.
+-- zsh sets _ZO_DATA_DIR to ~/.config/zoxide, so look there when the variable
+-- is missing from the server's environment.
+function M.zoxide_data_dir(home)
+  local env_dir = os.getenv("_ZO_DATA_DIR")
+  if env_dir ~= nil and env_dir ~= "" then
+    return env_dir
+  end
+  if home ~= "" then
+    local candidate = home .. "/.config/zoxide"
+    for _, name in ipairs({ "db.zo", "db.txt" }) do
+      local f = io.open(candidate .. "/" .. name, "rb")
+      if f ~= nil then
+        f:close()
+        return candidate
+      end
+    end
+  end
+  return nil
+end
+
+function M.exec_lines(argv, opts)
+  local handle = rex.exec.start(argv, opts)
   if handle == nil then
     return {}
   end

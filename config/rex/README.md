@@ -37,8 +37,8 @@ panes are never minimized. `Cmd+Y` opens `rex-fzf-url` (`fzf_url`) to open
 
 Rex is used directly, not as a tmux client: there is no tmux dependency here.
 `Alt+S` uses Rex's built-in `session.switch`, and `Alt+F` (`find_session`)
-reads `~/.config/sesh/sesh.toml`, `zoxide`, and `~` to open or create native
-Rex sessions.
+reads sesh config, `zoxide`, and scans `~` for directories and git repos, and
+also lists active sessions, to open or create native Rex sessions.
 
 ## Ownership
 
