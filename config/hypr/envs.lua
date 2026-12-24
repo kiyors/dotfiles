@@ -38,14 +38,13 @@ hl.env("XDG_DATA_DIRS", "/usr/share:/usr/local/share:~/.local/share")
 hl.config({
   cursor = {
     no_hardware_cursors = true,
-    default_monitor = "eDP-2"
+    default_monitor = "eDP-2",
   },
   xwayland = {
-    force_zero_scaling = true
+    force_zero_scaling = true,
   },
   -- Don't show update on first launch
   ecosystem = {
-    no_update_news = true
-  }
+    no_update_news = true,
+  },
 })
-
