@@ -1,76 +1,68 @@
 -- Session finder and repo-root jumper (inspired by sesh / zoxide).
 --
--- Collects directories from ~/.config/sesh/sesh.toml (falling back to the
--- inline favorites when sesh isn't installed), zoxide, and ~ via fd, plus git
--- repository roots and active Rex sessions, then switches to an existing
--- matching Rex session or creates a new one there.
+-- Collects directories from ~/.config/sesh/sesh.toml (falling back to inline
+-- favorites), zoxide, and ~ via fd (in parallel), plus active Rex sessions,
+-- then switches to an existing matching session or creates a new one there.
 
 local util = require("util")
+local ui = require("lib.ui")
+local sources = require("lib.session_sources")
 
-local default_sessions = {
-  { name = "dotfiles", path = "~/dotfiles" },
-  { name = "dotfiles/nvim", path = "~/dotfiles/config/nvim" },
-  { name = "Downloads", path = "~/Downloads" },
-  { name = "Documents", path = "~/Documents" },
-  { name = "workspace", path = "~/workspace" },
-}
+local max_items = 2000
 
-local function sesh_config_paths(home)
-  local paths = {}
-  if home == "" then
-    return paths
+local function list_sessions_by_label()
+  local session_list, list_err = rex.call("session.list")
+  if session_list == nil then
+    error(list_err, 0)
   end
-  local xdg_config = os.getenv("XDG_CONFIG_HOME")
-  if xdg_config ~= nil and xdg_config ~= "" then
-    paths[#paths + 1] = xdg_config .. "/sesh/sesh.toml"
+  local by_label = {}
+  for _, s in ipairs(session_list.sessions or {}) do
+    if s.label ~= nil and s.label ~= "" then
+      by_label[s.label] = s.session_id
+    end
   end
-  paths[#paths + 1] = home .. "/.config/sesh/sesh.toml"
-  paths[#paths + 1] = home .. "/dotfiles/config/sesh/sesh.toml"
-  return paths
+  return session_list.sessions or {}, by_label
 end
 
-local function read_sesh_sessions(home)
-  local f = nil
-  for _, path in ipairs(sesh_config_paths(home)) do
-    f = io.open(path, "r")
-    if f ~= nil then
-      break
-    end
+local function open_raw_target(raw, home, sessions_by_label, allow_prompt)
+  local text = util.trim(type(raw) == "string" and raw or "")
+  if text == "" then
+    return nil
   end
-  if f == nil then
-    return {}
-  end
-
-  local entries = {}
-  local current = nil
-  for raw in f:lines() do
-    local line = util.trim(raw:gsub("#.*$", ""))
-    if line ~= "" then
-      if line == "[[session]]" then
-        if current ~= nil and current.path ~= nil then
-          entries[#entries + 1] = current
-        end
-        current = {}
-      elseif line:sub(1, 1) == "[" then
-        if current ~= nil and current.path ~= nil then
-          entries[#entries + 1] = current
-        end
-        current = nil
-      elseif current ~= nil then
-        local key, val = line:match('^([%w_]+)%s*=%s*"([^"]*)"$')
-        if key == "name" then
-          current.name = val
-        elseif key == "path" then
-          current.path = util.normalize_path(val, home)
-        end
+  local target_label, target_cwd
+  if text:sub(1, 1) == "/" or text:sub(1, 2) == "~/" or text == "~" then
+    target_cwd = util.normalize_path(text, home)
+    if not util.dir_exists(target_cwd, home) then
+      if not allow_prompt then
+        error("Directory does not exist: " .. util.display_path(target_cwd, home), 0)
+      end
+      local choice = ui.pick({
+        title = "Create directory " .. util.display_path(target_cwd, home) .. "?",
+        confirm = "Select",
+        items = {
+          { id = "create", title = "Create directory & open session", icon = "plus" },
+          { id = "cancel", title = "Cancel" },
+        },
+      }, "create prompt")
+      if choice ~= "create" then
+        return nil
+      end
+      local ok, mkdir_err = util.mkdir_p(target_cwd, home)
+      if not ok then
+        error("Could not create directory: " .. tostring(mkdir_err), 0)
       end
     end
+    target_label = util.label_for_path(target_cwd, home)
+  else
+    target_label = text
+    target_cwd = home ~= "" and home or nil
   end
-  if current ~= nil and current.path ~= nil then
-    entries[#entries + 1] = current
-  end
-  f:close()
-  return entries
+  return util.select_or_create_session(
+    target_label,
+    target_cwd,
+    nil,
+    sessions_by_label[target_label]
+  )
 end
 
 rex.action({
@@ -84,48 +76,8 @@ rex.action({
   },
   run = function(_, args)
     local home = os.getenv("HOME") or ""
-
-    local session_list, list_err = rex.call("session.list")
-    if session_list == nil then
-      error(list_err, 0)
-    end
-    local sessions_by_label = {}
-    for _, s in ipairs(session_list.sessions or {}) do
-      if s.label ~= nil and s.label ~= "" then
-        sessions_by_label[s.label] = s.session_id
-      end
-    end
-
-    local function open_raw_target(raw)
-      local text = util.trim(type(raw) == "string" and raw or "")
-      if text == "" then
-        return nil
-      end
-      local target_label, target_cwd
-      if text:sub(1, 1) == "/" or text:sub(1, 2) == "~/" or text == "~" then
-        target_cwd = util.normalize_path(text, home)
-        target_label = util.label_for_path(target_cwd, home)
-      else
-        target_label = text
-        target_cwd = home ~= "" and home or nil
-      end
-      return util.select_or_create_session(
-        target_label,
-        target_cwd,
-        nil,
-        sessions_by_label[target_label]
-      )
-    end
-
-    local config_entries = read_sesh_sessions(home)
-    if #config_entries == 0 then
-      for _, entry in ipairs(default_sessions) do
-        config_entries[#config_entries + 1] = {
-          name = entry.name,
-          path = util.normalize_path(entry.path, home),
-        }
-      end
-    end
+    local sessions, sessions_by_label = list_sessions_by_label()
+    local config_entries = sources.read_sesh_sessions(home)
 
     local requested = args and args.target or nil
     if requested ~= nil and util.trim(requested) ~= "" then
@@ -143,107 +95,42 @@ rex.action({
           )
         end
       end
-      return open_raw_target(key)
+      return open_raw_target(key, home, sessions_by_label, false)
     end
 
     local items = {}
     local by_id = {}
     local seen_paths = {}
     local covered_sessions = {}
-    local max_items = 2000
 
-    local function add_entry(path, label, source)
+    for _, entry in ipairs(sources.discover_dirs(home, config_entries)) do
       if #items >= max_items then
-        return
+        break
       end
-      local norm = util.normalize_path(path, home)
-      if norm == "" or seen_paths[norm] then
-        return
-      end
-      seen_paths[norm] = true
-
-      local session_label = (label ~= nil and label ~= "") and label
-        or util.label_for_path(norm, home)
-      local existing_id = sessions_by_label[session_label]
-      if existing_id ~= nil then
-        covered_sessions[existing_id] = true
-      end
-      local id = "dir:" .. norm
-      items[#items + 1] = {
-        id = id,
-        title = session_label,
-        subtitle = util.display_path(norm, home),
-        icon = existing_id ~= nil and "terminal" or "folder",
-        detail = existing_id ~= nil and "active" or source,
-      }
-      by_id[id] = {
-        label = session_label,
-        path = norm,
-        session_id = existing_id,
-      }
-    end
-
-    for _, entry in ipairs(config_entries) do
-      add_entry(entry.path, entry.name, "config")
-    end
-
-    local zoxide_bin = util.resolve_executable("zoxide", home)
-    local zoxide_data_dir = util.zoxide_data_dir(home)
-    local zoxide_opts = nil
-    if zoxide_data_dir ~= nil then
-      zoxide_opts = { env = { _ZO_DATA_DIR = zoxide_data_dir } }
-    end
-    for _, dir in ipairs(util.exec_lines({ zoxide_bin, "query", "-l" }, zoxide_opts)) do
-      add_entry(dir, nil, "zoxide")
-    end
-
-    if home ~= "" and #items < max_items then
-      local fd_bin = util.resolve_executable("fd", home)
-      for _, dir in
-        ipairs(util.exec_lines({ fd_bin, "-d", "2", "-t", "d", "-E", "Library", ".", home }))
-      do
-        add_entry(dir, nil, "dir")
-      end
-
-      -- Project folders often sit one level deeper (personal/projects/<name>).
-      -- Add git repo roots without flooding the list with their subfolders.
-      for _, git_marker in
-        ipairs(util.exec_lines({
-          fd_bin,
-          "-H",
-          "-d",
-          "4",
-          "-t",
-          "d",
-          "-E",
-          "Library",
-          "--prune",
-          "^\\.git$",
-          home,
-        }))
-      do
-        local marker = util.normalize_path(git_marker, home)
-        local repo = marker:match("^(.*)/%.git$")
-        if repo ~= nil then
-          local rel = util.display_path(repo, home)
-          local hidden = false
-          for part in rel:gmatch("[^/]+") do
-            if part:sub(1, 1) == "." then
-              hidden = true
-              break
-            end
-          end
-          if not hidden then
-            add_entry(repo, nil, "repo")
-          end
+      local norm = util.normalize_path(entry.path, home)
+      if norm ~= "" and not seen_paths[norm] then
+        seen_paths[norm] = true
+        local session_label = (entry.label ~= nil and entry.label ~= "") and entry.label
+          or util.label_for_path(norm, home)
+        local existing_id = sessions_by_label[session_label]
+        if existing_id ~= nil then
+          covered_sessions[existing_id] = true
         end
+        local id = "dir:" .. norm
+        items[#items + 1] = {
+          id = id,
+          title = session_label,
+          subtitle = util.display_path(norm, home),
+          icon = existing_id ~= nil and "terminal" or "folder",
+          detail = existing_id ~= nil and "active" or entry.source,
+        }
+        by_id[id] = { label = session_label, path = norm, session_id = existing_id }
       end
     end
 
-    -- Existing sessions with custom labels (or directories not in the scan)
-    -- still belong in the picker.
+    -- Prepend active sessions with custom labels or directories outside the scan.
     local active_entries = {}
-    for _, s in ipairs(session_list.sessions or {}) do
+    for _, s in ipairs(sessions) do
       if
         s.label ~= nil
         and s.label ~= ""
@@ -258,40 +145,29 @@ rex.action({
           icon = "terminal",
           detail = "active",
         }
-        by_id[id] = {
-          label = s.label,
-          path = nil,
-          session_id = s.session_id,
-        }
+        by_id[id] = { label = s.label, path = nil, session_id = s.session_id }
       end
     end
     for i = #active_entries, 1, -1 do
       table.insert(items, 1, active_entries[i])
     end
 
-    local picked, why, detail = rex.ui.pick({
+    local picked = ui.pick({
       title = "Find or Create Session",
       placeholder = "Filter sessions, or type a path or name",
       confirm = "Open",
       allow_other = true,
       items = items,
-    })
+    }, "session picker")
     if picked == nil then
-      if why == "cancelled" or why == "timeout" then
-        return nil
-      end
-      error("session picker: " .. tostring(why) .. (detail and (": " .. detail) or ""), 0)
+      return nil
     end
 
     local chosen = type(picked) == "string" and by_id[picked] or nil
-    local target_label
-    local target_cwd
-    local existing_id
-
     if chosen ~= nil then
       return util.select_or_create_session(chosen.label, chosen.path, nil, chosen.session_id)
     end
-    return open_raw_target(type(picked) == "table" and picked.text or picked)
+    return open_raw_target(ui.value(picked), home, sessions_by_label, true)
   end,
 })
 

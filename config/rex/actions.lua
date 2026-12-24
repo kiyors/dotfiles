@@ -3,6 +3,8 @@
 -- Actions defined here appear in the command palette and can be bound to keys
 -- or run with `rex do <name>`. They run on the server that loaded this file.
 
+local ui = require("lib.ui")
+
 -- Minimize the focused (or visible) floating pane, restore a hidden one, or
 -- open a new floating pane if none exist in the active tab.
 --
@@ -119,17 +121,14 @@ rex.action({
         }
       end
 
-      local layer_id, why, detail = rex.ui.pick({
+      local layer_id = ui.pick({
         title = "Restore floating pane",
         placeholder = "Filter floating panes",
         confirm = "Restore",
         items = items,
-      })
+      }, "float picker")
       if layer_id == nil then
-        if why == "cancelled" or why == "timeout" then
-          return nil
-        end
-        error("float picker: " .. tostring(why) .. (detail and (": " .. detail) or ""), 0)
+        return nil
       end
 
       layer = nil

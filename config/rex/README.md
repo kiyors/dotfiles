@@ -8,20 +8,22 @@ have a reference point.
 `init.lua` is the entry point. Rex loads files beside it with `require`, so
 the configuration is split by concern:
 
-| File | Purpose |
-| --- | --- |
-| `init.lua` | Loads the other files, in order. |
-| `keys.lua` | Key sequences and declarative shortcuts. |
-| `modes.lua` | Modal key tables, such as resize mode. |
-| `navigation.lua` | Foreground-aware `Ctrl+H/J/K/L` pane navigation and TUI pass-through. |
-| `actions.lua` | Custom Lua actions (`float_minimize_restore`). |
-| `util.lua` | Shared path, executable, block-cwd, and session helpers. |
-| `sessions.lua` | Session finder/creator (`find_session` on `Alt+F`) and repo-root jump (`open_repo_root_session` on `Ctrl+A g`). |
-| `templates.lua` | Layout template sessions (`new_template_session` on `Ctrl+A t`, ported from tmuxinator templates). |
-| `url.lua` | Native `rex.ui.pick` URL picker (`Cmd+Y` to open, `Ctrl+A y` to copy, palette for multi-select). |
-| `hosts.lua` | Other Rex servers declared from this repository. Empty until you add endpoints. |
-| `resume.lua` | Changes to Rex's built-in program-resume rules. Adds an SSH resume rule; see the comments for the other examples. |
-| `catppuccin-mocha` | Ghostty-format color theme imported into Rex.app (`rex -C <client> do client.theme.import path=...`). |
+| File               | Purpose                                                                                                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `init.lua`         | Loads the other files, in order.                                                                                                                            |
+| `keys.lua`         | Key sequences and declarative shortcuts.                                                                                                                    |
+| `modes.lua`        | Modal key tables, such as resize mode.                                                                                                                      |
+| `navigation.lua`   | Foreground-aware `Ctrl+H/J/K/L` pane navigation and TUI pass-through.                                                                                       |
+| `actions.lua`      | Custom Lua actions (`float_minimize_restore`).                                                                                                              |
+| `util.lua`         | Shared path, executable, block-cwd, filesystem, zoxide, and session helpers.                                                                                |
+| `lib/`             | Internal helper modules: `ui.lua`, `presets.lua`, `session_sources.lua`, `gh_repos.lua`, `project_prompts.lua`, and `url_extract.lua`.                      |
+| `sessions.lua`     | Session finder/creator (`find_session` on `Alt+F`) and repo-root jump (`open_repo_root_session` on `Ctrl+A g`).                                             |
+| `templates.lua`    | Layout template sessions (`new_template_session` on `Ctrl+A t`, ported from tmuxinator templates).                                                          |
+| `projects.lua`     | Create dirs (`new_dir`), scaffold crucible (`new_project`) or CLI (`new_project_cmd`) projects, or fuzzy-pick/clone GitHub repos (`clone_repo`) on `Alt+N`. |
+| `url.lua`          | Native `rex.ui.pick` URL picker (`Cmd+Y` to open, `Ctrl+A y` to copy, palette for multi-select).                                                            |
+| `hosts.lua`        | Other Rex servers declared from this repository. Empty until you add endpoints.                                                                             |
+| `resume.lua`       | Changes to Rex's built-in program-resume rules. Adds an SSH resume rule; see the comments for the other examples.                                           |
+| `catppuccin-mocha` | Ghostty-format color theme imported into Rex.app (`rex -C <client> do client.theme.import path=...`).                                                       |
 
 The active files only describe changes on top of the client defaults. See
 `defaults.md` for the stock shortcuts. `hosts.lua` starts as commented
@@ -36,9 +38,11 @@ panes are never minimized. `Cmd+Y` opens the native `pick_url` picker to open a
 URL from scrollback; `Ctrl+A y` opens the same picker to copy one.
 
 Rex is used directly, not as a tmux client: there is no tmux dependency here.
-`Alt+S` uses Rex's built-in `session.switch`, and `Alt+F` (`find_session`)
+`Alt+S` uses Rex's built-in `session.switch`, `Alt+F` (`find_session`)
 reads sesh config, `zoxide`, and scans `~` for directories and git repos, and
-also lists active sessions, to open or create native Rex sessions.
+also lists active sessions, to open or create native Rex sessions. `Alt+N`
+(`new_workspace`) creates a directory, scaffolds a `crucible` project (with
+`git init`), or clones a repo, registers it in `zoxide`, and opens a session.
 
 ## Ownership
 

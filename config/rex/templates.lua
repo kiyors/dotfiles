@@ -1,6 +1,7 @@
 -- Session layout templates (ported from config/tmux/templates/).
 
 local util = require("util")
+local ui = require("lib.ui")
 
 local templates = {
   {
@@ -57,18 +58,14 @@ rex.action({
 
     local picked = args and args.template or nil
     if picked == nil or picked == "" then
-      local why, detail
-      picked, why, detail = rex.ui.pick({
+      picked = ui.pick({
         title = "New Session from Template",
         placeholder = "Filter templates",
         confirm = "Create",
         items = items,
-      })
+      }, "template picker")
       if picked == nil then
-        if why == "cancelled" or why == "timeout" then
-          return nil
-        end
-        error("template picker: " .. tostring(why) .. (detail and (": " .. detail) or ""), 0)
+        return nil
       end
     end
     local tmpl = by_id[picked]
@@ -80,3 +77,14 @@ rex.action({
     return util.select_or_create_session(label, cwd, tmpl.windows(cwd, home))
   end,
 })
+
+return {
+  windows_for = function(id, cwd, home)
+    for _, tmpl in ipairs(templates) do
+      if tmpl.id == id then
+        return tmpl.windows(cwd, home)
+      end
+    end
+    return nil
+  end,
+}
