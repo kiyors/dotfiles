@@ -18,7 +18,7 @@ the configuration is split by concern:
 | `util.lua` | Shared path, executable, block-cwd, and session helpers. |
 | `sessions.lua` | Session finder/creator (`find_session` on `Alt+F`) and repo-root jump (`open_repo_root_session` on `Ctrl+A g`). |
 | `templates.lua` | Layout template sessions (`new_template_session` on `Ctrl+A t`, ported from tmuxinator templates). |
-| `url.lua` | Configures `rex-fzf-url` (`Cmd+Y` to open/copy URLs from scrollback). |
+| `url.lua` | Native `rex.ui.pick` URL picker (`Cmd+Y` to open, `Ctrl+A y` to copy, palette for multi-select). |
 | `hosts.lua` | Other Rex servers declared from this repository. Empty until you add endpoints. |
 | `resume.lua` | Changes to Rex's built-in program-resume rules. Adds an SSH resume rule; see the comments for the other examples. |
 | `catppuccin-mocha` | Ghostty-format color theme imported into Rex.app (`rex -C <client> do client.theme.import path=...`). |
@@ -32,8 +32,8 @@ icon settings live in the Rex app (`client.theme.import`, `client.setting.*`).
 
 `Ctrl+A m` minimizes a floating pane, restores a hidden one (opening a picker
 when several are hidden), or opens a new floating pane if none exist. Tiled
-panes are never minimized. `Cmd+Y` opens `rex-fzf-url` (`fzf_url`) to open
-(`Enter`) or copy (`Ctrl+Y`) URLs from scrollback.
+panes are never minimized. `Cmd+Y` opens the native `pick_url` picker to open a
+URL from scrollback; `Ctrl+A y` opens the same picker to copy one.
 
 Rex is used directly, not as a tmux client: there is no tmux dependency here.
 `Alt+S` uses Rex's built-in `session.switch`, and `Alt+F` (`find_session`)

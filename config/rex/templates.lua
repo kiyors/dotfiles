@@ -7,6 +7,7 @@ local templates = {
     id = "code",
     title = "Code",
     subtitle = "main, nvim, git (lazygit), ai (opencode), term",
+    icon = "code",
     windows = function(cwd, home)
       return {
         { label = "main", layout = util.shell_block(cwd) },
@@ -36,7 +37,10 @@ rex.action({
   description = "Create a Rex session in the active directory using a layout template.",
   category = "Sessions",
   keywords = "template layout tmuxinator code simple session create",
-  run = function(ctx)
+  args = {
+    template = "string?",
+  },
+  run = function(ctx, args)
     local home = os.getenv("HOME") or ""
     local cwd = util.active_block_cwd(ctx, home)
     local items = {}
@@ -46,21 +50,26 @@ rex.action({
         id = tmpl.id,
         title = tmpl.title,
         subtitle = tmpl.subtitle,
-        icon = "terminal",
+        icon = tmpl.icon or "terminal",
       }
       by_id[tmpl.id] = tmpl
     end
 
-    local picked, why, detail = rex.ui.pick({
-      title = "New Session from Template",
-      confirm = "Create",
-      items = items,
-    })
-    if picked == nil then
-      if why == "cancelled" or why == "timeout" then
-        return nil
+    local picked = args and args.template or nil
+    if picked == nil or picked == "" then
+      local why, detail
+      picked, why, detail = rex.ui.pick({
+        title = "New Session from Template",
+        placeholder = "Filter templates",
+        confirm = "Create",
+        items = items,
+      })
+      if picked == nil then
+        if why == "cancelled" or why == "timeout" then
+          return nil
+        end
+        error("template picker: " .. tostring(why) .. (detail and (": " .. detail) or ""), 0)
       end
-      error("template picker: " .. tostring(why) .. (detail and (": " .. detail) or ""), 0)
     end
     local tmpl = by_id[picked]
     if tmpl == nil then

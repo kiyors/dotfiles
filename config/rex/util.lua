@@ -64,6 +64,7 @@ function M.resolve_executable(name, home)
   candidates[#candidates + 1] = "/opt/homebrew/bin/" .. name
   candidates[#candidates + 1] = "/opt/nanobrew/prefix/bin/" .. name
   candidates[#candidates + 1] = "/usr/local/bin/" .. name
+  candidates[#candidates + 1] = "/usr/bin/" .. name
 
   for _, path in ipairs(candidates) do
     local f = io.open(path, "rb")
@@ -118,9 +119,11 @@ end
 function M.decode_file_url(raw)
   local path = raw:match("^file://[^/]*(/.*)$")
   if path ~= nil then
-    return (path:gsub("%%(%x%x)", function(hex)
-      return string.char(tonumber(hex, 16))
-    end))
+    return (
+      path:gsub("%%(%x%x)", function(hex)
+        return string.char(tonumber(hex, 16))
+      end)
+    )
   end
   return raw
 end

@@ -121,6 +121,8 @@ rex.action({
 
       local layer_id, why, detail = rex.ui.pick({
         title = "Restore floating pane",
+        placeholder = "Filter floating panes",
+        confirm = "Restore",
         items = items,
       })
       if layer_id == nil then
