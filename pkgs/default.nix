@@ -4,6 +4,7 @@
   gitprompt = pkgs.callPackage ./gitprompt.nix { };
   glb-preview = pkgs.callPackage ./glb-preview.nix { };
   leaf = pkgs.callPackage ./leaf.nix { };
+  notebooklm-mcp-cli = pkgs.callPackage ./notebooklm-mcp-cli.nix { };
   nxnative = pkgs.callPackage ./nxnative.nix { };
   nxplay = pkgs.callPackage ./nxplay.nix { };
   sesh = pkgs.callPackage ./sesh.nix { };

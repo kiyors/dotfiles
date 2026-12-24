@@ -9,6 +9,7 @@
 
   home.packages = with pkgs; [
     glb-preview
+    notebooklm-mcp-cli
     rayburst
     zuse
     nxnative
