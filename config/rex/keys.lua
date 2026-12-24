@@ -32,7 +32,9 @@ rex.bind(leader .. ">c", "client.tab.new")
 rex.bind(leader .. ">n", "client.tab.next")
 rex.bind(leader .. ">p", "client.tab.previous")
 rex.bind(leader .. ">,", "client.tab.rename")
+rex.bind(leader .. ">shift+x", "client.tab.close_others")
 rex.bind(leader .. ">s", "session.switch")
+rex.bind(leader .. ">shift+s", "session.rename")
 rex.bind(leader .. ">u", "session.undo_close")
 rex.bind(leader .. ">q", "client.quick_terminal.toggle")
 
@@ -53,7 +55,10 @@ end
 
 -- Git repo root session jump (replaces tmux `sesh connect --root`).
 rex.bind(leader .. ">g", "open_repo_root_session")
+rex.bind(leader .. ">shift+b", "git_new_branch")
 rex.bind(leader .. ">t", "new_template_session")
+rex.bind(leader .. ">o", "open_port")
+rex.bind(leader .. ">a", "focus_program_status")
 
 -- Configuration reload.
 rex.bind(leader .. ">ctrl+r", "client.config.reload")
@@ -62,6 +67,8 @@ rex.bind(leader .. ">shift+r", "client.config.reload")
 rex.unbind("cmd+d")
 rex.unbind("cmd+f")
 rex.bind("alt+s", "session.switch")
+rex.bind("alt+[", "session.previous")
+rex.bind("alt+]", "session.next")
 rex.bind("alt+f", "find_session")
 rex.bind("alt+n", "new_workspace")
 rex.bind("ctrl+q", "client.tab.close")

@@ -13,6 +13,7 @@ let
   # inside the dotfiles repository.
   configFiles = [
     "actions.lua"
+    "dev.lua"
     "hosts.lua"
     "init.lua"
     "keys.lua"

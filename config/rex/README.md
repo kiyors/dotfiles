@@ -20,6 +20,7 @@ the configuration is split by concern:
 | `sessions.lua`     | Session finder/creator (`find_session` on `Alt+F`) and repo-root jump (`open_repo_root_session` on `Ctrl+A g`).                                             |
 | `templates.lua`    | Layout template sessions (`new_template_session` on `Ctrl+A t`, ported from tmuxinator templates).                                                          |
 | `projects.lua`     | Create dirs (`new_dir`), scaffold crucible (`new_project`) or CLI (`new_project_cmd`) projects, or fuzzy-pick/clone GitHub repos (`clone_repo`) on `Alt+N`. |
+| `dev.lua`          | Listening port opener (`open_port`, `Ctrl+A o`), OSC 7501 status jumper (`focus_program_status`, `Ctrl+A a`), and `git_new_branch` (`Ctrl+A Shift+B`).      |
 | `url.lua`          | Native `rex.ui.pick` URL picker (`Cmd+Y` to open, `Ctrl+A y` to copy, palette for multi-select).                                                            |
 | `hosts.lua`        | Other Rex servers declared from this repository. Empty until you add endpoints.                                                                             |
 | `resume.lua`       | Changes to Rex's built-in program-resume rules. Adds an SSH resume rule; see the comments for the other examples.                                           |
