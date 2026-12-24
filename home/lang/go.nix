@@ -9,10 +9,10 @@ myLib.mkHomeModule {
   name = "lang.go";
   description = "Go development environment";
   config = {
-    # The newest Go crucible pins, from go.dev. It defaults to
+    # The newest Go coffee pins, from go.dev. It defaults to
     # GOTOOLCHAIN=local, so a go.mod that asks for a newer Go is an error
     # instead of a download; projects pin theirs in a dev shell.
-    programs.crucible.go = {
+    programs.coffee.go = {
       enable = true;
       extraPackages = with pkgs; [
         gopls

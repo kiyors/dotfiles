@@ -1,4 +1,4 @@
--- Declarative roots, crucible template ordering, and interactive CLI presets
+-- Declarative roots, coffee template ordering, and interactive CLI presets
 -- used by project/directory/clone actions.
 
 return {
@@ -9,7 +9,7 @@ return {
     { label = "personal", path = "~/personal", detail = "general" },
   },
 
-  crucible_templates = {
+  coffee_templates = {
     "empty",
     "rust",
     "node",

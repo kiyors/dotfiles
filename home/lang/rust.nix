@@ -26,7 +26,7 @@ myLib.mkHomeModule {
   name = "lang.rust";
   description = "Rust development environment";
   config = {
-    # Stable Rust from crucible, with huacnlee/cargo in place of stock cargo:
+    # Stable Rust from coffee, with huacnlee/cargo in place of stock cargo:
     # every project and worktree shares one build directory under
     # ~/.cargo/targets that the fork keeps under the `gc` limits below, so
     # there is no `target` to clean and no compiler cache to run beside it.
@@ -35,7 +35,7 @@ myLib.mkHomeModule {
     #
     # blaze = true adds indexable-inc/blaze (`blaze build`) alongside cargo on
     # arm64 systems (skipped cleanly on x86_64-linux); clang is for linking.
-    programs.crucible.rust = {
+    programs.coffee.rust = {
       enable = true;
       targets = [ "wasm32-unknown-unknown" ];
       blaze = true;

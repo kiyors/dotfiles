@@ -19,8 +19,8 @@ function y() {
 # Direnv hook (cached)
 _cached_eval direnv direnv hook zsh
 
-# ── Nix flake templates (crucible init / add) ────────────────────────
-# The template commands live in crucible now; these wrappers keep the
+# ── Nix flake templates (coffee init / add) ──────────────────────────
+# The template commands live in coffee now; these wrappers keep the
 # `init` and `add` names in this shell.
 
 # Create a new project from a template: init <directory> [template]
@@ -32,16 +32,16 @@ function init {
     return 1
   fi
   if [[ -n "${2:-}" ]]; then
-    crucible init "$dir" "$2" || return 1
+    coffee init "$dir" "$2" || return 1
   else
-    crucible init "$dir" || return 1
+    coffee init "$dir" || return 1
   fi
   cd "$dir" && direnv allow
 }
 
 # Add a template to the project in the current directory: add [template]
 function add {
-  crucible add "$@" && direnv allow
+  coffee add "$@" && direnv allow
 }
 
 # ── Shell history backup ─────────────────────────────────────────────

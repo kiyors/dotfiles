@@ -93,8 +93,8 @@ function M.prompt_name(title, placeholder, requested_name)
   return valid
 end
 
-function M.list_crucible_templates(home)
-  local template_dir = home .. "/personal/projects/crucible/templates"
+function M.list_coffee_templates(home)
+  local template_dir = home .. "/personal/projects/coffee/templates"
   local available = home ~= "" and util.list_dir_set(template_dir, home) or {}
 
   local ordered = {}
@@ -107,13 +107,13 @@ function M.list_crucible_templates(home)
   end
 
   if next(available) == nil then
-    for _, name in ipairs(presets.crucible_templates) do
+    for _, name in ipairs(presets.coffee_templates) do
       add(name)
     end
     return ordered
   end
 
-  for _, name in ipairs(presets.crucible_templates) do
+  for _, name in ipairs(presets.coffee_templates) do
     if available[name] then
       add(name)
     end
@@ -131,13 +131,13 @@ function M.list_crucible_templates(home)
   return ordered
 end
 
-function M.pick_crucible_template(home, requested)
+function M.pick_coffee_template(home, requested)
   if requested ~= nil and util.trim(requested) ~= "" then
     return util.trim(requested)
   end
 
   local items = {}
-  for _, name in ipairs(M.list_crucible_templates(home)) do
+  for _, name in ipairs(M.list_coffee_templates(home)) do
     items[#items + 1] = {
       id = name,
       title = name,
@@ -146,7 +146,7 @@ function M.pick_crucible_template(home, requested)
   end
 
   local answer = ui.pick({
-    title = "Crucible template",
+    title = "Coffee template",
     placeholder = "Filter templates, or type a template name",
     confirm = "Use template",
     allow_other = true,

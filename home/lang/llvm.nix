@@ -9,10 +9,10 @@ myLib.mkHomeModule {
   name = "lang.llvm";
   description = "LLVM development environment (clang, lld, LLVM tools)";
   config = {
-    # The newest official LLVM release crucible pins with a build for this
+    # The newest official LLVM release coffee pins with a build for this
     # system. clang and clang++ are wrapped for Nix builds; projects that
     # need another release pin it in their dev shell.
-    programs.crucible.llvm = {
+    programs.coffee.llvm = {
       enable = true;
       extraPackages = with pkgs; [
         cmake

@@ -14,11 +14,11 @@ myLib.mkHomeModule {
   name = "lang.node";
   description = "Node.js, Vite+, pnpm and TypeScript development environment";
   config = {
-    # Node.js LTS from crucible (26 today). vp comes with the toolchain, runs
+    # Node.js LTS from coffee (26 today). vp comes with the toolchain, runs
     # this Node.js and never downloads one of its own; pnpm is the exact
-    # release crucible pins, also run by this Node.js, instead of nixpkgs'
+    # release coffee pins, also run by this Node.js, instead of nixpkgs'
     # build of the same major.
-    programs.crucible.node = {
+    programs.coffee.node = {
       enable = true;
       version = "lts";
       vitePlus = true;

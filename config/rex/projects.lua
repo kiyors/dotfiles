@@ -1,4 +1,4 @@
--- Fast directory, project (crucible), and git clone workflows.
+-- Fast directory, project (coffee), and git clone workflows.
 --
 -- Collapses `cd -> mkdir/init/clone -> zoxide add -> new session` into native
 -- Rex command-palette prompts (`Alt+N` for the unified menu, or invoke
@@ -67,7 +67,7 @@ local function run_new_project(ctx, args)
   if name == nil then
     return nil
   end
-  local template = prompts.pick_crucible_template(home, args and args.template)
+  local template = prompts.pick_coffee_template(home, args and args.template)
   if template == nil then
     return nil
   end
@@ -77,14 +77,14 @@ local function run_new_project(ctx, args)
     error("Directory already exists: " .. util.display_path(target, home), 0)
   end
 
-  -- crucible init creates the target directory itself, so only ensure root exists.
+  -- coffee init creates the target directory itself, so only ensure root exists.
   ensure_parent(root, home)
 
-  local crucible_bin = util.resolve_executable("crucible", home)
-  local res, exec_err = rex.exec({ crucible_bin, "init", target, template }, { timeout = 120 })
+  local coffee_bin = util.resolve_executable("coffee", home)
+  local res, exec_err = rex.exec({ coffee_bin, "init", target, template }, { timeout = 120 })
   if res == nil or not res.ok then
     error(
-      "crucible init failed: " .. tostring(exec_err or (res and res.stderr) or "unknown error"),
+      "coffee init failed: " .. tostring(exec_err or (res and res.stderr) or "unknown error"),
       0
     )
   end
@@ -218,10 +218,10 @@ rex.action({
 
 rex.action({
   name = "new_project",
-  title = "New Project (crucible)",
-  description = "Scaffold a project with crucible init, run git init, register in zoxide, and open a Rex session.",
+  title = "New Project (coffee)",
+  description = "Scaffold a project with coffee init, run git init, register in zoxide, and open a Rex session.",
   category = "Sessions",
-  keywords = "project scaffold crucible flake init git zoxide create session",
+  keywords = "project scaffold coffee flake init git zoxide create session",
   args = {
     root = "string?",
     name = "string?",
@@ -264,9 +264,9 @@ rex.action({
 rex.action({
   name = "new_workspace",
   title = "New Directory, Project, or Clone…",
-  description = "Create a directory, scaffold a crucible project, or clone a repo and jump into a session.",
+  description = "Create a directory, scaffold a coffee project, or clone a repo and jump into a session.",
   category = "Sessions",
-  keywords = "new create mkdir project crucible clone git repo workspace session",
+  keywords = "new create mkdir project coffee clone git repo workspace session",
   run = function(ctx)
     local choice = ui.pick({
       title = "New workspace",
@@ -281,8 +281,8 @@ rex.action({
         },
         {
           id = "project",
-          title = "New project (crucible)",
-          subtitle = "crucible init, git init, zoxide add, open session",
+          title = "New project (coffee)",
+          subtitle = "coffee init, git init, zoxide add, open session",
           icon = "code",
         },
         {

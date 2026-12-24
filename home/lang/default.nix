@@ -3,7 +3,7 @@
   imports = [
     # One import for the whole directory: the module is an attrset, so
     # importing it twice (rust.nix and node.nix) declares its options twice.
-    inputs.crucible.homeManagerModules.default
+    inputs.coffee.homeManagerModules.default
 
     ./go.nix
     ./zig.nix
@@ -18,8 +18,8 @@
     ./lean.nix
   ];
 
-  # `crucible doctor` checks that the cargo and node on PATH are crucible's and
+  # `coffee doctor` checks that the cargo and node on PATH are coffee's and
   # that nothing (rustup, a stale shell, a second pnpm) works against them.
   # The doctor-only build leaves out the network code `update` and `pin` need.
-  programs.crucible.cli.enable = true;
+  programs.coffee.cli.enable = true;
 }

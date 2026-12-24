@@ -19,7 +19,7 @@ the configuration is split by concern:
 | `lib/`             | Internal helper modules: `ui.lua`, `presets.lua`, `session_sources.lua`, `gh_repos.lua`, `project_prompts.lua`, and `url_extract.lua`.                      |
 | `sessions.lua`     | Session finder/creator (`find_session` on `Alt+F`) and repo-root jump (`open_repo_root_session` on `Ctrl+A g`).                                             |
 | `templates.lua`    | Layout template sessions (`new_template_session` on `Ctrl+A t`, ported from tmuxinator templates).                                                          |
-| `projects.lua`     | Create dirs (`new_dir`), scaffold crucible (`new_project`) or CLI (`new_project_cmd`) projects, or fuzzy-pick/clone GitHub repos (`clone_repo`) on `Alt+N`. |
+| `projects.lua`     | Create dirs (`new_dir`), scaffold coffee (`new_project`) or CLI (`new_project_cmd`) projects, or fuzzy-pick/clone GitHub repos (`clone_repo`) on `Alt+N`. |
 | `dev.lua`          | Listening port opener (`open_port`, `Ctrl+A o`), OSC 7501 status jumper (`focus_program_status`, `Ctrl+A a`), and `git_new_branch` (`Ctrl+A Shift+B`).      |
 | `url.lua`          | Native `rex.ui.pick` URL picker (`Cmd+Y` to open, `Ctrl+A y` to copy, palette for multi-select).                                                            |
 | `hosts.lua`        | Other Rex servers declared from this repository. Empty until you add endpoints.                                                                             |
@@ -42,7 +42,7 @@ Rex is used directly, not as a tmux client: there is no tmux dependency here.
 `Alt+S` uses Rex's built-in `session.switch`, `Alt+F` (`find_session`)
 reads sesh config, `zoxide`, and scans `~` for directories and git repos, and
 also lists active sessions, to open or create native Rex sessions. `Alt+N`
-(`new_workspace`) creates a directory, scaffolds a `crucible` project (with
+(`new_workspace`) creates a directory, scaffolds a `coffee` project (with
 `git init`), or clones a repo, registers it in `zoxide`, and opens a session.
 
 ## Ownership
