@@ -1,105 +1,111 @@
-# Secrets & SOPS (age) — how this repo handles secrets
+# Secrets & SOPS (`age`)
 
-This repo uses `sops` / `sops-nix` with `age` for encryption. Store secrets encrypted in the repo and provide age private keys locally for decrypting during `home-manager` / `nixos-rebuild` runs.
-
----
-
-## 1. Architecture & Portability
-
-The secrets configuration is modular and portable:
-
-- **Centralized Module**: Configured in `home/sops.nix` using a custom helper `myLib.mkHomeModule`.
-- **Enable/Disable**: Can be toggled via `secrets.sops.enable = true;` (defaults to `true`).
-- **Dynamic Paths**: All secret paths use `${config.home.homeDirectory}` instead of hardcoded strings, making the config work seamlessly across different usernames and OSs (macOS/Linux).
-- **Secure Permissions**: Private keys (like SSH) are automatically deployed with `0600` permissions.
+This repository encrypts sensitive files with [`sops`](https://github.com/getsops/sops) and [`age`](https://github.com/FiloSottile/age), decrypted at activation time by [`sops-nix`](https://github.com/Mic92/sops-nix).
 
 ---
 
-## 2. Generate or Use an `age` keypair
+## 1. Current Architecture
 
-### Option A: Use your existing SSH key (Recommended)
-SOPS natively supports using standard SSH public keys (like `ssh-ed25519` or `ssh-rsa`) as `age` recipients. If you already use an SSH key, you can simply put its public key in `.sops.yaml` without generating a separate age keypair.
-When decrypting, SOPS will automatically try to use `~/.ssh/id_ed25519` or `~/.ssh/id_rsa` by default.
+- **Shared module** (`home/sops.nix`):
+  - Uses `myLib.mkHomeModule` with `name = "secrets.sops"` and `enableDefault = true`.
+  - Sets `sops.age.keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt"`.
+  - Points `sops.defaultSopsFile` at `secrets/secrets.yaml`.
+  - Installs `sops` and `age` into the user's Home Manager profile.
+- **Encryption policy** (`.sops.yaml`):
+  - Currently defines a single `age` recipient (`&gaurav`) matching `(secrets|hosts)/.*\.yaml$`.
+  - Per-host key isolation is planned — see [SOPS Roadmap](sops-roadmap.md).
+- **Per-host wiring**:
+  - `hosts/atlas/secrets/default.nix` and `hosts/titan/secrets/default.nix`: decrypt `sshconfig`, `github-key` (`0600`), `signing-key` (`0600`), `signing-pub-key`, `allowed-signers`, `nix_access_tokens`, and `npm_auth_token`; render `.npmrc` and `~/.config/vicinae/secrets.json` via `sops.templates`.
+  - `hosts/coffee/secrets/default.nix`: decrypts `sshconfig`, `github-key` (`0600`), `signing-key` (`0600`), `signing-pub-key`, `allowed-signers`, `indiefluence-vps` (`0600`), `indiefluence-vps-pub`, and `npm_auth_token`; renders `.npmrc` via `sops.templates`.
+  - `hosts/hades/` does not currently import a host `secrets/` module.
+- **SSH config integration**: `sshconfig` is decrypted to the default `sops-nix` path and included from `~/.ssh/config` via `programs.ssh.includes` (with `home/ssh.nix` owning the base config).
 
-### Option B: Generate a dedicated age key
-Install `age` and generate a keypair. Example:
+---
+
+## 2. Generate or Prepare an `age` Key
+
+Because `home/sops.nix` explicitly sets `sops.age.keyFile` to `~/.config/sops/age/keys.txt`, `sops-nix` expects an `age` private key file at that path.
+
+### Option A: Generate a dedicated `age` key (Recommended)
 
 ```bash
-# install age (nix)
+# Install age temporarily if not already on PATH
 nix profile install nixpkgs#age
-# then generate key
+
 mkdir -p ~/.config/sops/age
+chmod 700 ~/.config/sops/age
 age-keygen -o ~/.config/sops/age/keys.txt
+chmod 600 ~/.config/sops/age/keys.txt
 ```
 
-This creates a private key. The file at `~/.config/sops/age/keys.txt` should **never** be committed.
+Never commit `~/.config/sops/age/keys.txt`.
 
-To see your **public key** (which goes into `.sops.yaml`):
+Print the corresponding **public key** (for `.sops.yaml`):
 
 ```bash
 age-keygen -y ~/.config/sops/age/keys.txt
 ```
 
+### Option B: Derive from an existing SSH key
+
+If you prefer managing an `ed25519` SSH keypair instead, you can convert it to an `age` key using `ssh-to-age`:
+
+```bash
+# Public key (for .sops.yaml)
+nix shell nixpkgs#ssh-to-age -c sh -c 'ssh-to-age < ~/.ssh/id_ed25519.pub'
+
+# Private key (store at ~/.config/sops/age/keys.txt)
+mkdir -p ~/.config/sops/age && chmod 700 ~/.config/sops/age
+nix shell nixpkgs#ssh-to-age -c sh -c 'ssh-to-age -private-key -i ~/.ssh/id_ed25519 > ~/.config/sops/age/keys.txt'
+chmod 600 ~/.config/sops/age/keys.txt
+```
+
+> Using an SSH key directly without converting it requires also setting `sops.age.sshKeyPaths` in `home/sops.nix`.
+
 ---
 
-## 3. How to use this config with your own secrets
+## 3. Forking or Using Your Own Secrets
 
-If you are forking or using this config, you must replace the encryption recipients with your own public key:
-
-1. **Update `.sops.yaml`**: Replace the public key under `&gaurav` (or rename it) with your own public key generated in step 2 (or your SSH public key).
-2. **Create your secrets file**:
+1. **Update `.sops.yaml`**: replace the `&gaurav` public key with your own `age1...` public key.
+2. **Edit or recreate `secrets/secrets.yaml`**:
    ```bash
-   # Create a new secrets file
    sops secrets/secrets.yaml
    ```
-   Add your keys like `github-key`, `signing-key`, etc., inside this file.
-3. **Reference in Nix**: The paths are already set up in `hosts/<hostname>/secrets/default.nix`. As long as the keys in your `secrets.yaml` match the names in your Nix files, `sops-nix` will handle the rest.
+   Ensure the keys match what your host's `secrets/default.nix` expects (`sshconfig`, `github-key`, `signing-key`, `signing-pub-key`, `allowed-signers`, `npm_auth_token`, plus `nix_access_tokens` on NixOS desktops or `indiefluence-vps*` on `coffee`).
+3. **Rebuild** so `sops-nix` decrypts and writes the files and templates.
 
 ---
 
-## 4. Managing and Updating Keys (Best Practices)
+## 4. Day-to-Day Secret Management
 
-When adding or removing recipients from `.sops.yaml`, you need to update the encrypted files:
+### Edit secrets
 
-### Adding a new recipient
-Modify `.sops.yaml`, then run the `updatekeys` command on your encrypted file. This adds the new user/host without needing to decrypt the file manually:
+```bash
+sops secrets/secrets.yaml
+```
+
+### Add a recipient
+
+Add the new public key to `.sops.yaml`, then re-encrypt the data key metadata for the updated recipient list:
+
 ```bash
 sops updatekeys secrets/secrets.yaml
 ```
 
-### Removing a recipient (Key Rotation)
-If you remove a recipient (especially if a key was compromised), you **must** rotate the data encryption key to ensure the removed user/host can no longer access the file. Run:
+### Remove a recipient (rotate keys)
+
+After removing a recipient from `.sops.yaml` (especially if a key may be compromised), rotate the data encryption key so the removed key can no longer decrypt the file:
+
 ```bash
 sops rotate -i secrets/secrets.yaml
 ```
 
 ---
 
-## 5. Host-Specific Secrets (Advanced)
+## 5. Local Key Storage & Permissions
 
-To prevent one compromised machine from accessing secrets for all other machines, we use host-specific encryption.
-
-In `.sops.yaml`, we define:
-
-- `&users`: Personal keys for humans (can decrypt everything).
-- `&hosts`: Machine-specific keys (derived from SSH host keys).
-
-### How to get a Host Public Key:
-
-On a NixOS machine:
-
-```bash
-nix-shell -p ssh-to-age --run 'cat /etc/ssh/ssh_host_ed25519_key.pub | ssh-to-age'
-```
-
----
-
-## 6. Local key storage
-
-- `~/.config/sops/age/keys.txt` (standard for this repo)
-- Default macOS path if not overridden is `~/Library/Application Support/sops/age/keys.txt` (but our `sops.nix` enforces `~/.config/sops/age/keys.txt` universally).
-
-Ensure strict permissions:
+- **Standard path on all platforms**: `~/.config/sops/age/keys.txt` (enforced by `home/sops.nix`, overriding macOS's default `~/Library/Application Support/sops/age/keys.txt`).
+- **Required permissions**:
 
 ```bash
 chmod 700 ~/.config/sops/age
@@ -108,9 +114,6 @@ chmod 600 ~/.config/sops/age/keys.txt
 
 ---
 
-## 7. TODO / Future Improvements
+## 6. Planned Improvements
 
-See the detailed **[SOPS Roadmap](sops-roadmap.md)** for our plan to improve security through:
-- **Host-Specific Keys**: Isolate secrets between machines.
-- **Secret Migration**: Reduce "blast radius" by moving global secrets into host-specific files.
-- **Hardware Keys**: Moving the master key to a YubiKey.
+Host-specific keys, splitting `secrets/secrets.yaml` by host to reduce blast radius, and hardware-backed master keys are tracked in [SOPS Roadmap](sops-roadmap.md).
