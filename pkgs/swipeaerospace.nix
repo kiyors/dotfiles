@@ -7,11 +7,11 @@
 
 let
   pname = "swipeaerospace";
-  version = "0.5.3";
+  version = "0.5.4";
 
   src = fetchurl {
     url = "https://github.com/MediosZ/SwipeAeroSpace/releases/download/v${version}/SwipeAeroSpace.zip";
-    hash = "sha256-XdTlgNIcNpNBDepVMiGkq3C8f+RdF1/pUeZVIGu7TOc=";
+    hash = "sha256-RgSepUSuEArwULAxIkNHoqRCMK5PBNWQeeal1h/OHAU=";
   };
 in
 stdenv.mkDerivation {

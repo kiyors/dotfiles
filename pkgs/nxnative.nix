@@ -13,11 +13,11 @@
 
 let
   pname = "nxnative";
-  version = "1.0.202612200600";
+  version = "1.0.202612260355";
 
   src = fetchurl {
     url = "https://github.com/seedds/nxnative/releases/download/gui-v${version}/NxNative-${version}.dmg";
-    hash = "sha256-NgKFaMVdOe+jhEYDaK2dQSg6LMWmQTZhktvEcrSdMbw=";
+    hash = "sha256-C1MrW6YCOJ9sSgjgQy2Yl1+wIfFm4wpbSMOnqTBxknM=";
   };
 
   pythonPkgs = python313.pkgs;

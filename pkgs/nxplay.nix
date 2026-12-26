@@ -13,11 +13,11 @@
 
 let
   pname = "nxplay";
-  version = "2.23.1";
+  version = "2.27.1";
 
   src = fetchurl {
     url = "https://github.com/varyform/nx-native-wrapper/releases/download/v${version}/NX-Play-${version}.dmg";
-    hash = "sha256-hc/xIBISuAoQY6FRg2alHUvAZvZvnun2QJDRhNI1N1g=";
+    hash = "sha256-slWBAQUjvsYYqmQ8M8+GW3ZUgegKgQmYz3Cipfr0XrQ=";
   };
 
   toolsEnv = buildEnv {

@@ -11,8 +11,6 @@
     glb-preview
     notebooklm-mcp-cli
     rayburst
-    zuse
-    nxnative
   ];
 
   imports = [
@@ -39,8 +37,6 @@
   cli = {
     enable = true;
     tmux.enable = false;
-    # herdr.enable = false;
-    # lazydocker.enable = true;
   };
 
   shell = {
@@ -68,8 +64,10 @@
 
   wm.aerospace.enable = true;
 
-  terminal.ghostty.enable = true;
-  terminal.rex.enable = true;
+  terminal = {
+    rex.enable = true;
+    ghostty.enable = true;
+  };
 
   home = {
     username = "gaurav";
@@ -87,8 +85,6 @@
     ];
     sessionVariables = {
       XDG_CONFIG_HOME = "$HOME/.config";
-      # TERM is set by the terminal (Ghostty, Rex, tmux); pinning it here
-      # breaks terminals whose terminfo name differs, such as Rex.
       SHELL = "/bin/zsh";
     };
     stateVersion = "26.11";
@@ -96,7 +92,6 @@
       "/run/current-system/sw/bin"
       "$HOME/.nix-profile/bin"
       "$HOME/.cargo/bin"
-      # nanobrew before Homebrew, so packages moved to nanobrew win.
       "/opt/nanobrew/prefix/bin"
       "/opt/homebrew/bin"
     ];

@@ -66,6 +66,8 @@ rex.bind(leader .. ">shift+r", "client.config.reload")
 
 rex.unbind("cmd+d")
 rex.unbind("cmd+f")
+rex.bind("alt+i", "pane.insert_path")
+rex.bind("cmd+i", "pane.insert_path")
 rex.bind("alt+s", "session.switch")
 rex.bind("alt+[", "session.previous")
 rex.bind("alt+]", "session.next")
